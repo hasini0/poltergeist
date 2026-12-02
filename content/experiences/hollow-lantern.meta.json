@@ -1,0 +1,19 @@
+{
+  "$comment": "Presentation metadata the engine schema does not carry yet (see docs/integration-requests.md #1-#3). Public data only: no answers.",
+  "experienceId": "hollow-lantern",
+  "title": "The Curse of the Hollow Lantern",
+  "synopsis": "A spirit trapped in a portrait for a century. A lantern that remembers her name. Help her find the way home before Halloween night ends.",
+  "minutes": 10,
+  "puzzles": {
+    "p-lantern": { "role": "detector", "prompt": "Answer the lantern's riddle", "inputLabel": "What am I?" },
+    "p-name": { "role": "radio", "prompt": "Who is speaking through the static?", "inputLabel": "Her name" }
+  },
+  "radioBands": [{ "frequency": 93.1, "interaction": "tuned", "message": "…this is Eleanor… Eleanor Hollow…" }],
+  "ritual": { "role": "portrait", "knocks": 3, "interaction": "ritual" },
+  "ambient": {
+    "knock": "[three hollow knocks]",
+    "migrate": "[a rush of cold air]",
+    "radio": "[the radio crackles]",
+    "lost": "[a screen goes dark]"
+  }
+}

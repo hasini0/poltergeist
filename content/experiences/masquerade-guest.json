@@ -1,0 +1,86 @@
+{
+  "id": "masquerade-guest",
+  "spiritName": "The Unmasked Guest",
+  "initialMood": "suspicious",
+  "startSceneId": "s-ballroom",
+  "startNodeId": "m-arrive",
+  "scenes": [
+    { "id": "s-ballroom", "compatibleRoles": ["radio", "portrait", "detector"] },
+    { "id": "s-unmasking", "compatibleRoles": ["detector", "portrait", "radio"] },
+    { "id": "s-dawn", "compatibleRoles": ["portrait", "radio", "detector"] }
+  ],
+  "nodes": [
+    {
+      "id": "m-arrive",
+      "sceneId": "s-ballroom",
+      "onEnter": [{ "type": "say", "dialogueId": "dm-welcome" }],
+      "activePuzzleIds": [],
+      "edges": [
+        { "trigger": { "type": "interaction", "kind": "tuned", "role": "radio" }, "targetNodeId": "m-dance" },
+        { "trigger": { "type": "interaction", "kind": "knock", "role": "portrait" }, "targetNodeId": "m-dance" }
+      ]
+    },
+    {
+      "id": "m-dance",
+      "sceneId": "s-unmasking",
+      "onEnter": [
+        { "type": "migrateToRole", "role": "detector" },
+        { "type": "unlockClue", "clueId": "cm-masks" },
+        { "type": "say", "dialogueId": "dm-dance" }
+      ],
+      "activePuzzleIds": ["pm-disguise"],
+      "edges": [{ "trigger": { "type": "puzzleSolved", "puzzleId": "pm-disguise" }, "targetNodeId": "m-dawn" }]
+    },
+    {
+      "id": "m-dawn",
+      "sceneId": "s-dawn",
+      "onEnter": [
+        { "type": "migrateToRole", "role": "portrait" },
+        { "type": "say", "dialogueId": "dm-dawn" },
+        { "type": "endExperience" }
+      ],
+      "activePuzzleIds": [],
+      "edges": []
+    }
+  ],
+  "puzzles": [
+    {
+      "id": "pm-disguise",
+      "acceptedAnswers": ["costume", "a costume", "mask", "a mask", "disguise", "a disguise"],
+      "onSolve": [
+        { "type": "unlockFolklore", "folkloreId": "f-guising" },
+        { "type": "adjustTrust", "delta": 20 },
+        { "type": "setMood", "mood": "friendly" }
+      ]
+    }
+  ],
+  "clues": [
+    { "id": "cm-masks", "essential": true, "title": "The guest list", "body": "On this one night, the living borrow a face so the dead will not know them. What do they wear?" }
+  ],
+  "dialogues": [
+    {
+      "id": "dm-welcome",
+      "variants": [
+        { "id": "dm-welcome-h", "mood": "suspicious", "intensity": "haunted", "text": "Every guest tonight wears a mask. Every guest but me. Knock, or tune in, if you dare to dance." },
+        { "id": "dm-welcome-f", "mood": "suspicious", "intensity": "friendly", "text": "Welcome to the ball! Everyone's in costume except me. Knock or tune in to join the dance." }
+      ]
+    },
+    {
+      "id": "dm-dance",
+      "variants": [
+        { "id": "dm-dance-h", "mood": "suspicious", "intensity": "haunted", "text": "I have slipped into your little instrument. Tell me why the living hide their faces tonight." },
+        { "id": "dm-dance-f", "mood": "suspicious", "intensity": "friendly", "text": "Whee, I'm in your phone now! Tell me: why does everyone dress up tonight?" },
+        { "id": "dm-dance-hc", "mood": "curious", "intensity": "haunted", "text": "I have slipped into your little instrument. Tell me why the living hide their faces tonight." },
+        { "id": "dm-dance-fc", "mood": "curious", "intensity": "friendly", "text": "Whee, I'm in your phone now! Tell me: why does everyone dress up tonight?" }
+      ]
+    },
+    {
+      "id": "dm-dawn",
+      "variants": [
+        { "id": "dm-dawn-h", "mood": "friendly", "intensity": "haunted", "text": "A costume. Clever. The sun is rising and I must leave the ball. Keep your mask close next year." },
+        { "id": "dm-dawn-f", "mood": "friendly", "intensity": "friendly", "text": "A costume, of course! What a wonderful night. See you next Halloween!" }
+      ]
+    }
+  ],
+  "folklore": [{ "id": "f-guising", "title": "Guising", "source": "Encyclopaedia Britannica, \"Halloween\"" }]
+}

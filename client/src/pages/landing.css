@@ -40,6 +40,15 @@
 }
 .hero__scroll::after { content: ""; display: block; width: 1px; height: 28px; margin: 0.5rem auto 0; background: linear-gradient(var(--gold), transparent); }
 
+.phone-join { margin-top: 1.2rem; }
+.phone-join__steps { list-style: none; margin: 0; padding: 1rem 1.1rem 0; display: grid; gap: 0.8rem; }
+.phone-join__steps li { display: flex; gap: 0.8rem; align-items: flex-start; font-size: 0.95rem; }
+.phone-join__steps svg { flex: none; color: var(--gold); margin-top: 2px; }
+.phone-join__form { display: grid; gap: 0.6rem; padding: 1rem 1.1rem 0; }
+.phone-join__form .field__label { display: inline-flex; align-items: center; gap: 0.35rem; }
+.phone-join__error { margin: 0; min-height: 1.1em; font-size: 0.85rem; color: color-mix(in srgb, var(--dread) 55%, white); }
+.phone-join__alt { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem; padding: 0.4rem 0.6rem 0.8rem; }
+
 /* ---------- Sections ---------- */
 .section { padding-block: clamp(4rem, 9vw, 7rem); }
 .section__head { text-align: center; display: grid; gap: 0.8rem; justify-items: center; margin-bottom: clamp(2rem, 5vw, 3.5rem); }

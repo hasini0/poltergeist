@@ -1,0 +1,14 @@
+.puzzle-card { display: grid; gap: 0.7rem; padding: 1rem; border: 1px solid var(--line-strong); border-radius: var(--radius); background: linear-gradient(180deg, rgb(199 167 108 / 0.08), rgb(0 0 0 / 0.35)); }
+.puzzle-card__prompt { margin: 0; font-family: var(--font-serif); font-size: 1.3rem; line-height: 1.25; }
+.puzzle-card__feedback { margin: 0; min-height: 1.2em; font-size: 0.88rem; color: color-mix(in srgb, var(--dread) 55%, white); }
+.puzzle-card[data-state="wrong"] { animation: puzzle-shake 0.4s ease; border-color: var(--dread); }
+@keyframes puzzle-shake { 25% { translate: -4px 0; } 75% { translate: 4px 0; } }
+:root[data-motion="reduced"] .puzzle-card[data-state="wrong"] { animation: none; }
+
+.clue-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.clue-list li { padding: 0.7rem 0.9rem; border-left: 2px solid var(--gold); background: rgb(0 0 0 / 0.3); }
+.clue-list strong { display: block; font-family: var(--font-display); font-weight: 500; font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); }
+.clue-list p { margin: 0.25rem 0 0; font-family: var(--font-serif); font-size: 1.1rem; line-height: 1.3; }
+.clue-list li.is-locked { border-left-color: var(--line); color: var(--ivory-dim); }
+
+.ambient-caption { font-size: 0.8rem; letter-spacing: 0.06em; color: var(--ivory-dim); text-align: center; min-height: 1.2em; margin: 0; }

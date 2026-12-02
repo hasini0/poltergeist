@@ -3,8 +3,8 @@ import { Check, ChevronLeft, ChevronRight, ScrollText } from "lucide-react";
 import { Ornament } from "../design/Ornament.tsx";
 import { Ghost } from "../spirit/Ghost.tsx";
 import type { GhostMood } from "../spirit/view.ts";
-// PREVIEW ONLY: option lists for layout. The real template library + compiler come from content/ and shared/.
-import { DIFFICULTIES, DURATIONS, PUZZLES, TEMPERAMENTS, THEMES, VESSEL_TYPES } from "../preview/architectCatalog.ts";
+// Options come from content/templates/library.json (the same library the builder uses).
+import { DIFFICULTIES, DURATIONS, PUZZLES, TEMPERAMENTS, THEMES, VESSEL_TYPES } from "../architect/catalog.ts";
 import "./architect.css";
 
 const STEPS = [
@@ -37,7 +37,7 @@ const INITIAL: Draft = {
   vessels: ["portrait", "detector", "radio"],
   difficulty: "Tricky",
   intensity: "haunted",
-  puzzles: ["knock", "frequency", "lantern-riddle"],
+  puzzles: ["lantern-riddle", "frequency", "knock"],
 };
 
 export function Architect() {

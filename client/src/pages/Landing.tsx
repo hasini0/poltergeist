@@ -14,6 +14,8 @@ import { VesselSevered } from "../vessels/VesselSevered.tsx";
 // PREVIEW ONLY: replaced by a real session + snapshots once the Soul Engine lands.
 import { usePreviewHaunting } from "../preview/usePreviewHaunting.ts";
 import { PREVIEW_LINES, PREVIEW_RADIO_BANDS, PREVIEW_SPIRIT } from "../preview/previewData.ts";
+import { useIsPhone } from "../design/useIsPhone.ts";
+import { PhoneJoinPanel } from "./PhoneJoinPanel.tsx";
 import "./landing.css";
 
 const STAGE = ["portrait", "phone"];
@@ -37,12 +39,16 @@ export function Landing() {
 /* ------------------------------------------------------------------ */
 
 function Hero() {
+  const isPhone = useIsPhone();
+  const [phonePanel, setPhonePanel] = useState(false);
   const h = usePreviewHaunting({ vessels: STAGE, initial: "portrait" });
   const [offered, setOffered] = useState(false);
   const onPhone = h.ghostAt === "phone" || h.presence.phone === "arriving";
   const joinUrl = typeof window !== "undefined" ? `${window.location.origin}/join` : "/join";
 
   const possess = () => {
+    // A phone can't scan its own screen: offer the join flow instead.
+    if (isPhone) return setPhonePanel(true);
     setOffered(true);
     if (onPhone) h.migrate("portrait", PREVIEW_LINES.awaken);
     else h.migrate("phone", PREVIEW_LINES.possessPhone);
@@ -70,6 +76,7 @@ function Hero() {
               Create a haunting
             </Link>
           </div>
+          {phonePanel && <PhoneJoinPanel onClose={() => setPhonePanel(false)} />}
           <p className="hero__note">
             <span className="pill pill--preview">Preview</span> The animation runs on this page for now. Live pairing with your real phone switches on when the Soul Engine is connected.
           </p>
@@ -98,7 +105,7 @@ function Hero() {
                 spiritName={PREVIEW_SPIRIT.name}
                 whisper={h.ghostAt === "phone" ? h.line : undefined}
               />
-              {!offered && (
+              {!offered && !isPhone && (
                 <div className="hero__qr">
                   <p className="hero__qr-title">Offer your phone</p>
                   <div className="hero__qr-code">

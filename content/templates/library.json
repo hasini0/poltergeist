@@ -1,0 +1,115 @@
+{
+  "$comment": "Template library for the Haunt Architect. The builder combines these into a real Experience document; nothing here is executed. {spirit} is replaced with the spirit's name.",
+  "themes": [
+    {
+      "id": "lantern",
+      "name": "Jack-o'-lantern mystery",
+      "blurb": "A lantern that will not go out, and the soul bound to it.",
+      "intro": { "haunted": "The lantern burns, and I burn with it. I am {spirit}. Knock, and I will wake.", "friendly": "Hello! I'm {spirit}, and I live in this lantern-lit painting. Knock to wake me up!" },
+      "outro": { "haunted": "The flame gutters out. Thank you. I can rest now.", "friendly": "The lantern can go out now. Thank you, and happy Halloween!" },
+      "folkloreId": "f-jack-o-lantern"
+    },
+    {
+      "id": "portrait",
+      "name": "Haunted portrait",
+      "blurb": "Someone is still sitting for a painting finished a century ago.",
+      "intro": { "haunted": "A hundred years I have sat for this painting. I am {spirit}. Knock on the frame.", "friendly": "I've been sitting for this painting for ages! I'm {spirit}. Knock and say hello." },
+      "outro": { "haunted": "The paint is dry at last. I am free of the frame.", "friendly": "Finally, I can stretch my legs! Thank you!" },
+      "folkloreId": "f-all-hallows"
+    },
+    {
+      "id": "witch",
+      "name": "Witch's curse",
+      "blurb": "A hex left half-spoken. Finish it, or break it.",
+      "intro": { "haunted": "I am {spirit}, and my last spell was never finished. Knock, and hear it.", "friendly": "I'm {spirit}, a witch with an unfinished spell. Knock and help me fix it!" },
+      "outro": { "haunted": "The hex is broken. The circle opens. Go, before I change my mind.", "friendly": "Spell fixed! You'd make wonderful apprentices." },
+      "folkloreId": "f-samhain"
+    },
+    {
+      "id": "masquerade",
+      "name": "Haunted masquerade",
+      "blurb": "One guest at the ball is not wearing a mask.",
+      "intro": { "haunted": "Every guest wears a mask but me. I am {spirit}. Knock, and join the dance.", "friendly": "Welcome to the ball! I'm {spirit}, the only one without a costume. Knock to dance!" },
+      "outro": { "haunted": "Dawn breaks over the ballroom. The dance is over.", "friendly": "What a party! See you next Halloween." },
+      "folkloreId": "f-guising"
+    },
+    {
+      "id": "investigation",
+      "name": "Paranormal investigation",
+      "blurb": "Instruments out. Something is reading back.",
+      "intro": { "haunted": "Your instruments are listening. So am I. I am {spirit}. Knock if you are brave.", "friendly": "Ooh, ghost hunters! I'm {spirit}. Knock and let's see what your gadgets find." },
+      "outro": { "haunted": "Write it in your notes: {spirit} was here, and is gone.", "friendly": "Great investigating! Case closed." },
+      "folkloreId": "f-all-hallows"
+    },
+    {
+      "id": "object",
+      "name": "Cursed object",
+      "blurb": "A gift nobody remembers buying.",
+      "intro": { "haunted": "Nobody remembers bringing me here. I am {spirit}. Knock, and remember.", "friendly": "Surprise! I'm {spirit}, the mystery gift. Knock to unwrap the story." },
+      "outro": { "haunted": "Unwrapped, unbound. The curse is lifted.", "friendly": "Gift unwrapped! Thanks for playing." },
+      "folkloreId": "f-souling"
+    }
+  ],
+  "temperaments": [
+    { "id": "melancholy", "name": "Melancholy", "initialMood": "curious" },
+    { "id": "mischievous", "name": "Mischievous", "initialMood": "friendly" },
+    { "id": "wary", "name": "Wary", "initialMood": "suspicious" },
+    { "id": "vengeful", "name": "Vengeful", "initialMood": "angry" }
+  ],
+  "puzzles": [
+    {
+      "id": "lantern-riddle",
+      "name": "The lantern riddle",
+      "role": "detector",
+      "kind": "answer",
+      "blurb": "A riddle drawn from lantern folklore.",
+      "prompt": "Answer the lantern's riddle",
+      "inputLabel": "What am I?",
+      "answers": ["jack-o'-lantern", "jack o lantern", "jack-o-lantern", "jack o' lantern", "jackolantern", "a jack-o'-lantern", "lantern"],
+      "clue": { "title": "The lantern's riddle", "body": "Carved with a face, lit from within, I keep wandering souls from coming in. What am I?" },
+      "hint": "It starts as a pumpkin or a turnip.",
+      "line": { "haunted": "I am in your hand now. Answer my riddle.", "friendly": "I hopped into your phone! Can you solve my riddle?" },
+      "folkloreId": "f-jack-o-lantern"
+    },
+    {
+      "id": "masks",
+      "name": "Whose face?",
+      "role": "detector",
+      "kind": "answer",
+      "blurb": "A disguise puzzle rooted in Halloween guising.",
+      "prompt": "Why do the living hide their faces tonight?",
+      "inputLabel": "They wear a…",
+      "answers": ["costume", "a costume", "mask", "a mask", "disguise", "a disguise"],
+      "clue": { "title": "The borrowed face", "body": "On this one night, the living borrow a face so the dead will not know them. What do they wear?" },
+      "hint": "Children wear one when they go trick-or-treating.",
+      "line": { "haunted": "Tell me why you all hide your faces.", "friendly": "Everyone's dressed up! Do you know why?" },
+      "folkloreId": "f-guising"
+    },
+    {
+      "id": "frequency",
+      "name": "The lost frequency",
+      "role": "radio",
+      "kind": "interaction",
+      "interaction": "tuned",
+      "blurb": "Find the station where the dead still talk.",
+      "prompt": "Tune the radio until a voice comes through",
+      "clue": { "title": "A voice on the dial", "body": "A voice drifts on the radio, somewhere near 97 on the dial." },
+      "hint": "Turn the dial slowly between 96 and 98.",
+      "line": { "haunted": "Listen. I am in the static now.", "friendly": "I'm on the radio! Tune in and find me." },
+      "radioBand": { "frequency": 97.7, "message": "…can you hear me… I am still here…" }
+    },
+    {
+      "id": "knock",
+      "name": "The knocking code",
+      "role": "portrait",
+      "kind": "interaction",
+      "interaction": "ritual",
+      "blurb": "Knock in the pattern the spirit asks for.",
+      "prompt": "Knock three times on the portrait",
+      "clue": { "title": "The knocking code", "body": "Three knocks on the frame, close together, open the way." },
+      "hint": "Knock quickly, within a few seconds.",
+      "line": { "haunted": "Back to the painting. Three knocks. Now.", "friendly": "Back in my painting! Knock three times, quick!" },
+      "ritual": { "knocks": 3 }
+    }
+  ]
+}

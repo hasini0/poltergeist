@@ -1,6 +1,6 @@
 # Implementation status
 
-Last updated: Dec 3, 2026 00:20 IST. Legend: ⬜ todo · 🟨 in progress · ✅ done and tested
+Last updated: Dec 3, 2026 (integration pass).  Legend: ⬜ todo · 🟨 in progress · ✅ done and tested
 
 ## Phase 0 — Planning (Claude)
 - ✅ Environment checked: Node 23.7.0, npm 10.9.2, git 2.47.1, empty repo on `master`, Kiro Crew installed, Kiro IDE being installed (Kiro Pro active)
@@ -12,8 +12,8 @@ Last updated: Dec 3, 2026 00:20 IST. Legend: ⬜ todo · 🟨 in progress · ✅
 - ✅ (Claude) npm workspaces `shared/ server/ client/`, TS strict, Vitest + fast-check + zod installed, `.gitignore`, `.env.example`, MIT LICENSE, render.yaml
 - ✅ (Claude) Express /api/health, Vite shell with "spirits are waking" check, Express serves built client (tested locally)
 - ⬜ (Claude) Empty deploy live (host TBD — needs your OK)
-- ⬜ (Kiro) Steering docs in `.kiro/steering/`
-- ⬜ (Kiro) Spec `.kiro/specs/soul-engine/` requirements → design → tasks
+- ✅ (Kiro) Steering docs in `.kiro/steering/` (on disk, not yet committed)
+- 🟨 (Kiro) Spec `.kiro/specs/soul-engine/`: requirements ✅ design ✅ tasks in progress
 
 ## Phase 2 — Engine (Kiro) — top priority
 - ⬜ Zod schemas + protocol types in `shared/`
@@ -33,22 +33,30 @@ Visual layer done (Dec 3), driven by PREVIEW data only (`client/src/preview/`). 
 - ✅ Cold-start "spirits are waking" banner with retry
 - Checked in browser at 1440×900 and 375×812: no console errors, no horizontal scroll; migration, sever→recover, Friendly + reduced motion verified
 - ✅ Per-viewer presentation: every vessel and the ghost take an optional `intensity` prop (falls back to the device setting); styling is scoped so Friendly and Haunted vessels can sit side by side. Mood stays shared; only its look changes. Lab has a Friendly/Haunted switch per virtual device.
-- ⬜ Wire to Kiro's contracts: real session create/join, snapshots → view props, real QR pairing, real sever
+- 🟨 Wire to Kiro's contracts — written in `client/src/live/`, BLOCKED until `shared/` exports exist (excluded from typecheck/bundle meanwhile):
+  - typed socket + `useLink` (snapshotGuard, event acceptance, reconnect, severed/expired/denied/offline states, commandIds)
+  - `useHostSession` (create inline experience, hostAttach, admin commands) · `useVesselSession` (join / rejoin with stored credentials, slots)
+  - `useSpiritPresence` (position from snapshot only; events pick migrate vs recover animation; suspense during grace)
+  - `VesselScreen` (/join/:sessionId), `LivePossessionStage` (landing: laptop = host + Portrait, QR + copy link), `LiveControlRoom` (/host/:sessionId)
+- ✅ Phone landing: "Possess my phone" on a phone opens a join panel (open invite link / go host on a laptop), never asks it to scan itself
+- ✅ New presentational pieces: SuspenseVeil (grace period), PuzzleCard, ClueList, Finale with Grimoire pages
 - ⬜ Not yet tested on a real phone or in Safari
 
 ## Phase 4 — Resurrection (Kiro)
 - ⬜ Presence + grace period · ⬜ fallback vessel choice · ⬜ pause when none · ⬜ "sever vessel" real disconnect · ⬜ tests
 
 ## Phase 5 — Story + accessibility (Claude)
-- ⬜ Hollow Lantern experience JSON, 3 puzzles, ending on all screens
-- ⬜ 5 sourced Grimoire entries, 2 unlocked in story
+- ✅ Hollow Lantern + Masquerade Guest as data in Kiro's schema (`content/experiences/*.json`) + public `.meta.json` (titles, prompts, radio bands). Reference/reachability checked by script; not yet run through Kiro's `validateExperience` (not published yet)
+- ✅ 5 Grimoire entries with history/legend split and Britannica sources (`content/folklore/entries.json`) — needs your fact check before submission
 - ⬜ Friendly/Haunted, sound, reduced motion, captions
 
 ## Phase 6 — Compiler (Kiro) + Haunt Architect (Claude) — MUST
 - ⬜ (Kiro) compiler checks + PBT · ⬜ (Kiro) spec for compiler incl. Architect output review
 - ⬜ (Claude) Architect form: title, theme, spirit, vessels, difficulty, intensity, puzzle picks
-- ⬜ (Claude) template library → experience JSON · ⬜ compiler report UI · ⬜ read-only story graph · ⬜ Summon launches it
-- ⬜ (Claude) second experience *The Masquerade Guest* running on same engine
+- ✅ (Claude) template library (`content/templates/library.json`) + deterministic builder → real Experience JSON (`client/src/live/architect/buildExperience.ts`, checked by script)
+- ✅ (Claude) Architect form options now read from the same library
+- ⬜ (Claude) wire Inspect → validateExperience and Summon → session:create (blocked on shared) · ⬜ compiler report UI · ⬜ read-only story graph · ⬜ Summon launches it
+- 🟨 (Claude) *The Masquerade Guest* content written; running it needs the engine
 - ⬜ (SHOULD) live AI generation, labelled
 
 ## Phase 7 — Virtual mode (Claude) · Phase 8 — Deploy + submission

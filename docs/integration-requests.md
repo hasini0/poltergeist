@@ -1,0 +1,80 @@
+# Integration requests for Kiro (from the frontend)
+
+Written by Claude Code on Dec 3 after reading `.kiro/specs/soul-engine/design.md` and `requirements.md`.
+These are gaps between the contract and what the screens must show. The user routes them to Kiro;
+Claude does not edit `shared/` or `server/src/{sessions,sockets}`.
+
+Priority key: **P0** blocks the laptop→phone migration milestone · **P1** blocks playing a story end to end · **P2** nice to have.
+
+## P0 — none
+Migration and recovery can be wired with the design as written: `activeVesselId`, `lifecycle`, `mood`,
+`memory.nicknames`, `vessels[]`, `spiritMigrated` / `vesselLost` / `spiritRecovered` events, `session:create`
+with an inline `experience`, `session:join`, `session:rejoin`, `vessel:severed`, `session:expired`.
+
+## P1 — needed for story text and puzzles on the vessels
+
+1. **Spoken lines never reach the screens as text.** `said` carries `dialogueId` + `variantId`, but views do
+   not include dialogue text, and the client cannot look it up for experiences created in the Architect
+   (only the host has that document). Also, per-viewer Friendly/Haunted needs both variants.
+   *Ask:* add `lines: { friendly: string; haunted: string }` (already `{{nickname}}`-substituted) to the
+   `said` event, and add `lastSaid: { dialogueId; revision; lines } | null` to `HostView` and `VesselView`
+   so a reconnecting or late-joining device shows the current line.
+
+2. **Puzzles have no player-facing data.** `PuzzleSchema` is `{ id, acceptedAnswers, onSolve }`; views do
+   not list which puzzles are active, and `nodes` are not projected, so a vessel cannot know what to ask.
+   *Ask:* add to `PuzzleSchema`: `prompt: string`, `role: VesselRole` (which vessel shows the input),
+   optional `hint: string`. Project `activePuzzles: { id; prompt; role; hint? }[]` (no answers) in both views.
+
+3. **No title on an experience.** `ExperienceSchema` is `.strict()` and has no `title`, so content files
+   cannot carry one and the host room / join screen cannot show it.
+   *Ask:* add `title: string` and optional `synopsis: string`; add `experienceId` and `title` to both views.
+
+4. **Clue placement.** Clues have no notion of which vessel reveals them, so every unlocked clue shows
+   everywhere. Acceptable for now. *Optional ask:* `ClueSchema.role?: VesselRole`.
+
+5. **Answer matching.** Please confirm `submitPuzzle` compares answers case-insensitively with trimmed,
+   collapsed whitespace (and ideally ignores apostrophes/hyphens). Otherwise content must list every spelling.
+
+6. **Dialogue variant fallback.** Please define what `say` does when no variant matches `(mood, intensity)`:
+   suggested order: exact match → same intensity, any mood → first variant. Otherwise every dialogue
+   needs 12 variants (6 moods × 2 intensities).
+
+7. **Local Fallback needs a constructor.** The design says the browser can run `reduce` + `projectForVessel`
+   in-process, but nothing exported builds the initial `SessionState`.
+   *Ask:* export `createSessionState(experience, { intensity, graceMs? }, ctx)` (the same function the
+   server uses) and document `projectForVessel` / `projectForHost` signatures.
+
+8. **Audio-cue captions (Req 12.7).** The schema has no audio-cue type, so this requirement has nothing to
+   attach to. Suggest dropping it from the schema scope: the client always shows essential text, and the
+   optional `captions` preference controls only ambient descriptions like "[distant knocking]", which are
+   client-side.
+
+12. **Event guard drops every event (contract bug).** The pipeline emits `snapshot` (revision R) and then
+    the command's events, each stamped with the same R. The documented client rule "drop any snapshot/event
+    whose `revision <= current`" therefore discards every event, because `current` is already R.
+    *Client fix (done):* accept events with `revision >= current` and de-duplicate by (revision, index).
+    *Ask:* update the design text / Requirement 18 to say events are dropped only when `revision < current`.
+
+13. **Crypto in the browser on a LAN.** `crypto.randomUUID()` exists only in secure contexts (HTTPS or
+    localhost). A phone opening `http://192.168.x.x:5173` during local testing has no `randomUUID`. The
+    client generates `commandId`s with `crypto.getRandomValues` instead. No change needed in `shared/`
+    unless the Local Fallback `Ctx` also calls `randomUUID`.
+
+## P2
+
+9. **Short session code.** Join needs `sessionId` + `joinToken` (long). For typing on a phone, an optional
+   6-character code that maps to both would help. Not needed for QR/link joining.
+10. **Default experience registry.** `session:create { experienceId }` needs the server to know built-ins
+    from `content/`. The client will send built-ins inline instead (`experience`, ≤256 KB), so no server
+    registry is required for the hackathon.
+11. **Host + vessel on one device.** The landing page laptop is both the host and the Portrait vessel. The
+    client will open two sockets (one host-attached, one joined). Please confirm one socket = one identity
+    and that this is allowed.
+
+## How the client uses the contract (for reference)
+- Ghost position = `view.spirit.activeVesselId` from the latest snapshot only. Events with
+  `revision <= current` are dropped; events only pick the animation (migrate vs. recover).
+- `lifecycle: "dormant"` renders the dormant ghost look (no separate mood needed).
+- `suppressFrightEffects` / `effectiveIntensity` → the vessel's `intensity` prop.
+- Credentials: host credential in `sessionStorage`, vessel `{ vesselId, reconnectCredential }` in
+  `localStorage` under `pg:<sessionId>`. Never in URLs except `joinToken`.

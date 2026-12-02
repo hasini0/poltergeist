@@ -1,0 +1,17 @@
+{
+  "$comment": "Presentation metadata the engine schema does not carry yet (see docs/integration-requests.md #1-#3). Public data only: no answers.",
+  "experienceId": "masquerade-guest",
+  "title": "The Masquerade Guest",
+  "synopsis": "A Halloween ball where every guest is masked but one. A short haunting about why we dress up on All Hallows' Eve.",
+  "minutes": 5,
+  "puzzles": {
+    "pm-disguise": { "role": "detector", "prompt": "Why do the living hide their faces tonight?", "inputLabel": "They wear a…" }
+  },
+  "radioBands": [{ "frequency": 101.3, "interaction": "tuned", "message": "…music from a ballroom that closed long ago…" }],
+  "ambient": {
+    "knock": "[a gloved knock]",
+    "migrate": "[a swirl of silk]",
+    "radio": "[a waltz under the static]",
+    "lost": "[a candle gutters out]"
+  }
+}

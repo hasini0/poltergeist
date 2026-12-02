@@ -37,7 +37,6 @@ export function Landing() {
 /* ------------------------------------------------------------------ */
 
 function Hero() {
-  const { intensity } = usePrefs();
   const h = usePreviewHaunting({ vessels: STAGE, initial: "portrait" });
   const [offered, setOffered] = useState(false);
   const onPhone = h.ghostAt === "phone" || h.presence.phone === "arriving";
@@ -95,7 +94,7 @@ function Hero() {
                 compact
                 signal={h.ghostAt === "portrait" ? 0.18 : 0.6}
                 presence={h.presence.phone ?? "absent"}
-                mood={intensity === "friendly" ? "friendly" : "angry"}
+                mood="angry"
                 spiritName={PREVIEW_SPIRIT.name}
                 whisper={h.ghostAt === "phone" ? h.line : undefined}
               />
@@ -235,9 +234,9 @@ function Resurrection() {
         {TRIO.map((id, i) => (
           <DeviceShell key={id} kind="phone" ref={h.register(id)} label={`Vessel ${RITE[i]}`} className="resurrect__device">
             <div className="resurrect__screen">
-              <Ghost presence={h.presence[id] ?? "absent"} mood={intensity === "friendly" ? "friendly" : "suspicious"} />
+              <Ghost presence={h.presence[id] ?? "absent"} mood="suspicious" />
             </div>
-            <VesselSevered active={h.severed.includes(id)} title={intensity === "friendly" ? "This lantern went out" : "Vessel lost"} />
+            <VesselSevered active={h.severed.includes(id)} />
           </DeviceShell>
         ))}
       </div>

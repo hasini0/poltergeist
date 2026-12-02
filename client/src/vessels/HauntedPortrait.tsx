@@ -2,7 +2,7 @@ import { useState } from "react";
 import { knock } from "../audio/sound.ts";
 import { Candle } from "../design/Candle.tsx";
 import { Flourish } from "../design/Ornament.tsx";
-import { usePrefs } from "../prefs/PrefsContext.tsx";
+import { useIntensity, usePrefs, type Intensity } from "../prefs/PrefsContext.tsx";
 import { Ghost } from "../spirit/Ghost.tsx";
 import type { GhostMood, Presence } from "../spirit/view.ts";
 import { Whisper } from "./Whisper.tsx";
@@ -21,6 +21,8 @@ export interface HauntedPortraitProps {
   /** Smaller layout for phones and thumbnails: one candle, smaller plaque. */
   compact?: boolean;
   followPointer?: boolean;
+  /** This viewer's Friendly/Haunted presentation. Defaults to the device setting. */
+  intensity?: Intensity;
 }
 
 /**
@@ -36,8 +38,10 @@ export function HauntedPortrait({
   onKnock,
   compact = false,
   followPointer = true,
+  intensity,
 }: HauntedPortraitProps) {
   const { reducedMotion } = usePrefs();
+  const look = useIntensity(intensity);
   const [knocks, setKnocks] = useState(0);
 
   const handleKnock = () => {
@@ -47,7 +51,7 @@ export function HauntedPortrait({
   };
 
   return (
-    <figure className={`portrait ${compact ? "portrait--compact" : ""}`} data-presence={presence}>
+    <figure className={`portrait ${compact ? "portrait--compact" : ""}`} data-presence={presence} data-intensity={look}>
       <div className="portrait__stage">
         {!compact && <Candle className="portrait__candle portrait__candle--l" height={96} flicker={2.3} />}
         <div className="portrait__frame" key={reducedMotion ? 0 : knocks} data-knocked={knocks > 0 || undefined}>
@@ -70,6 +74,7 @@ export function HauntedPortrait({
               <Ghost
                 presence={presence}
                 mood={mood}
+                intensity={look}
                 followPointer={followPointer}
                 label={presence === "present" ? `${spiritName} is in the portrait` : undefined}
               />

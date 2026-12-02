@@ -17,6 +17,11 @@
 .lab__tablet .radio__caption { padding: 0.5rem 0.7rem; }
 .lab__tablet .radio__caption-text { font-size: 1rem; }
 
+.lab__stage .device__label { flex-wrap: wrap; justify-content: center; }
+.look-switch { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; text-transform: none; letter-spacing: 0; }
+.look-switch button { border: 0; background: none; cursor: pointer; padding: 0.25rem 0.6rem; border-radius: 999px; font-size: 0.7rem; color: var(--ivory-dim); }
+.look-switch button.is-on { background: color-mix(in srgb, var(--dread) 35%, transparent); color: var(--ivory); }
+
 .lab__log { list-style: none; margin: 2rem 0 0; padding: 0; display: grid; gap: 0.3rem; font-size: 0.82rem; color: var(--ivory-dim); }
 .lab__log li::before { content: "· "; color: var(--gold); }
 

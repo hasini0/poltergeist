@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { usePrefs } from "../prefs/PrefsContext.tsx";
+import { useIntensity, usePrefs, type Intensity } from "../prefs/PrefsContext.tsx";
 import { Ghost } from "../spirit/Ghost.tsx";
 import type { GhostMood, Presence } from "../spirit/view.ts";
 import { useScrambleReveal } from "./useScramble.ts";
@@ -18,6 +18,8 @@ export interface SpiritDetectorProps {
   spiritName?: string;
   /** Small-screen layout: drops the trace and footer so the spirit's line stays visible. */
   compact?: boolean;
+  /** This viewer's Friendly/Haunted presentation. Defaults to the device setting. */
+  intensity?: Intensity;
 }
 
 const TICKS = Array.from({ length: 21 }, (_, i) => i);
@@ -26,8 +28,9 @@ const TICKS = Array.from({ length: 21 }, (_, i) => i);
  * VESSEL: Spirit Detector. A brass-and-glass field instrument for phones.
  * The needle, lamps and trace follow `signal`. Clearly labelled as fictional.
  */
-export function SpiritDetector({ signal, presence, mood = "curious", reading, whisper, spiritName = "the spirit", compact = false }: SpiritDetectorProps) {
+export function SpiritDetector({ signal, presence, mood = "curious", reading, whisper, spiritName = "the spirit", compact = false, intensity }: SpiritDetectorProps) {
   const { reducedMotion } = usePrefs();
+  const look = useIntensity(intensity);
   const s = Math.max(0, Math.min(1, presence === "present" ? Math.max(signal, 0.92) : signal));
   const angle = -78 + s * 156;
   const lamps = Math.round(s * 5);
@@ -35,7 +38,7 @@ export function SpiritDetector({ signal, presence, mood = "curious", reading, wh
   const level = s < 0.3 ? "Quiet" : s < 0.6 ? "Stirring" : s < 0.85 ? "Close" : "Here";
 
   return (
-    <section className={`detector ${compact ? "detector--compact" : ""}`} data-presence={presence} aria-label="Spirit Detector">
+    <section className={`detector ${compact ? "detector--compact" : ""}`} data-presence={presence} data-intensity={look} aria-label="Spirit Detector">
       <header className="detector__head">
         <span className="detector__brand">Spirit Detector</span>
         <span className="detector__model">Mk. IV</span>
@@ -43,14 +46,14 @@ export function SpiritDetector({ signal, presence, mood = "curious", reading, wh
 
       {compact && presence !== "absent" && (
         <div className="detector__possessed">
-          <Ghost presence={presence} mood={mood} label={presence === "present" ? `${spiritName} has possessed this phone` : undefined} />
+          <Ghost presence={presence} mood={mood} intensity={look} label={presence === "present" ? `${spiritName} has possessed this phone` : undefined} />
         </div>
       )}
 
       <div className="detector__dial">
         {!compact && presence !== "absent" && (
           <div className="detector__apparition">
-            <Ghost presence={presence} mood={mood} label={presence === "present" ? `${spiritName} has possessed the detector` : undefined} />
+            <Ghost presence={presence} mood={mood} intensity={look} label={presence === "present" ? `${spiritName} has possessed the detector` : undefined} />
           </div>
         )}
         <svg viewBox="0 0 240 150" className="detector__gauge" aria-hidden="true">

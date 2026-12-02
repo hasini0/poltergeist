@@ -32,6 +32,7 @@ Visual layer done (Dec 3), driven by PREVIEW data only (`client/src/preview/`). 
 - ✅ Haunt Architect layout (5 steps, summary, compiler + graph placeholders) · ✅ Control room layout · ✅ Vessel lab (future virtual mode) · ✅ Join page (visual)
 - ✅ Cold-start "spirits are waking" banner with retry
 - Checked in browser at 1440×900 and 375×812: no console errors, no horizontal scroll; migration, sever→recover, Friendly + reduced motion verified
+- ✅ Per-viewer presentation: every vessel and the ghost take an optional `intensity` prop (falls back to the device setting); styling is scoped so Friendly and Haunted vessels can sit side by side. Mood stays shared; only its look changes. Lab has a Friendly/Haunted switch per virtual device.
 - ⬜ Wire to Kiro's contracts: real session create/join, snapshots → view props, real QR pairing, real sever
 - ⬜ Not yet tested on a real phone or in Safari
 

@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from "react";
-import { usePrefs } from "../prefs/PrefsContext.tsx";
+import { useIntensity, usePrefs, type Intensity } from "../prefs/PrefsContext.tsx";
 import { Ectoplasm } from "./Ectoplasm.tsx";
 import type { GhostMood, Presence } from "./view.ts";
 import "./ghost.css";
@@ -12,6 +12,8 @@ interface GhostProps {
   /** Accessible description, e.g. "The spirit Eleanor is here". Omit for decorative copies. */
   label?: string;
   className?: string;
+  /** This viewer's presentation. Defaults to the device setting. Mood stays the same; only its look softens. */
+  intensity?: Intensity;
 }
 
 const BROWS: Partial<Record<GhostMood, string>> = {
@@ -24,8 +26,9 @@ const BROWS: Partial<Record<GhostMood, string>> = {
  * The spirit. An original SVG figure: a veiled shape with hollow eyes and a glowing gaze.
  * Its colour, eyes and motion follow `mood`; its entrance and exit follow `presence`.
  */
-export function Ghost({ presence, mood = "curious", followPointer = false, label, className = "" }: GhostProps) {
+export function Ghost({ presence, mood = "curious", followPointer = false, label, className = "", intensity }: GhostProps) {
   const { reducedMotion } = usePrefs();
+  const look = useIntensity(intensity);
   const svgRef = useRef<SVGSVGElement>(null);
   const id = useId().replace(/:/g, "");
 
@@ -51,13 +54,15 @@ export function Ghost({ presence, mood = "curious", followPointer = false, label
     };
   }, [followPointer, reducedMotion]);
 
-  const brow = BROWS[mood];
+  // Friendly keeps the same mood but drops the frown lines for angry/suspicious.
+  const brow = look === "friendly" && (mood === "angry" || mood === "suspicious") ? undefined : BROWS[mood];
 
   return (
     <div
       className={`ghost ${className}`}
       data-presence={presence}
       data-mood={mood}
+      data-intensity={look}
       role={label ? "img" : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}

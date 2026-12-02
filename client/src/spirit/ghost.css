@@ -32,9 +32,11 @@
 .ghost[data-mood="frightened"] { --ghost-core: #ffffff; --ghost-mid: #cfd8ea; --ghost-edge: #6b7894; --ghost-eye: #ffffff; --ghost-glow: rgb(200 212 235 / 0.4); }
 .ghost[data-mood="released"] { --ghost-core: #fffaf0; --ghost-mid: #f5e2b4; --ghost-edge: #c7a76c; --ghost-eye: #fffaf0; --ghost-glow: rgb(255 240 200 / 0.75); }
 
-/* Friendly intensity softens hostile moods everywhere. */
-:root[data-intensity="friendly"] .ghost[data-mood="angry"] { --ghost-mid: #f0c08c; --ghost-edge: #d77824; --ghost-eye: #ffd9a0; --ghost-glow: rgb(215 120 36 / 0.45); }
-:root[data-intensity="friendly"] .ghost__face path { opacity: 0.45; }
+/* Friendly presentation (per vessel) softens hostile moods. Same mood, gentler look. */
+.ghost[data-intensity="friendly"][data-mood="angry"] { --ghost-mid: #f0c08c; --ghost-edge: #d77824; --ghost-eye: #ffd9a0; --ghost-glow: rgb(215 120 36 / 0.45); }
+.ghost[data-intensity="friendly"][data-mood="suspicious"] { --ghost-mid: #e6c9a0; --ghost-edge: #b07a3c; --ghost-eye: #fff1c9; --ghost-glow: rgb(231 184 106 / 0.4); }
+.ghost[data-intensity="friendly"] .ghost__face path { opacity: 0.45; }
+.ghost[data-intensity="friendly"][data-mood="frightened"] .ghost__svg { animation: none; }
 
 .ghost[data-mood="dormant"] .ghost__gaze { opacity: 0.25; }
 .ghost[data-mood="frightened"] .ghost__svg { animation: ghost-tremble 0.18s linear infinite; }
@@ -52,7 +54,7 @@
 .ghost[data-presence="leaving"] .ghost__aura { animation: ghost-leave 1.3s cubic-bezier(0.6, 0, 0.8, 0.4) both; }
 .ghost[data-presence="recovering"] .ghost__svg { animation: ghost-reform 2.2s steps(1, end) both, ghost-arrive 2.2s var(--ease-spirit) both; }
 .ghost[data-presence="recovering"] .ghost__aura { animation: ghost-reform-aura 2.2s ease-out both; }
-:root[data-intensity="friendly"] .ghost[data-presence="recovering"] .ghost__svg { animation: ghost-arrive 2s var(--ease-spirit) both; }
+.ghost[data-intensity="friendly"][data-presence="recovering"] .ghost__svg { animation: ghost-arrive 2s var(--ease-spirit) both; }
 
 @keyframes ghost-float {
   0%, 100% { transform: translateY(0) rotate(0deg); }

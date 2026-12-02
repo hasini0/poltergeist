@@ -33,7 +33,12 @@
   color-scheme: dark;
 }
 
-:root[data-intensity="friendly"] {
+/* Scoped: the nearest element with data-intensity wins, so one screen can mix presentations. */
+[data-intensity="haunted"] {
+  --dread: var(--blood);
+  --aura: var(--spectral);
+}
+[data-intensity="friendly"] {
   --dread: var(--pumpkin);
   --aura: #e7b86a;
 }

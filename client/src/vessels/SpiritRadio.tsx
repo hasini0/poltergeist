@@ -1,6 +1,6 @@
 import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from "react";
 import { chime, setRadioStatic, stopRadioStatic } from "../audio/sound.ts";
-import { usePrefs } from "../prefs/PrefsContext.tsx";
+import { useIntensity, usePrefs, type Intensity } from "../prefs/PrefsContext.tsx";
 import { Ghost } from "../spirit/Ghost.tsx";
 import { StaticNoise } from "../spirit/StaticNoise.tsx";
 import type { GhostMood, Presence } from "../spirit/view.ts";
@@ -25,6 +25,8 @@ export interface SpiritRadioProps {
   spiritName?: string;
   /** Called once when a band becomes fully clear. */
   onLock?: (band: RadioBand) => void;
+  /** This viewer's Friendly/Haunted presentation. Defaults to the device setting. */
+  intensity?: Intensity;
 }
 
 const LOCK_WIDTH = 0.9;
@@ -33,8 +35,9 @@ const LOCK_WIDTH = 0.9;
  * VESSEL: Spirit Radio. A walnut valve radio. Turn the dial; near a hidden band the static thins and
  * a voice comes through. Every transmission is always shown as text (no audio-only clues).
  */
-export function SpiritRadio({ frequency, onTune, bands, presence, mood = "curious", min = 87.5, max = 108, spiritName = "the spirit", onLock }: SpiritRadioProps) {
-  const { sound, intensity } = usePrefs();
+export function SpiritRadio({ frequency, onTune, bands, presence, mood = "curious", min = 87.5, max = 108, spiritName = "the spirit", onLock, intensity: intensityProp }: SpiritRadioProps) {
+  const { sound } = usePrefs();
+  const intensity = useIntensity(intensityProp);
   const nearest = bands.reduce<{ band?: RadioBand; dist: number }>(
     (acc, b) => {
       const d = Math.abs(b.frequency - frequency);
@@ -90,7 +93,7 @@ export function SpiritRadio({ frequency, onTune, bands, presence, mood = "curiou
   const scale = Array.from({ length: Math.floor(max - min) + 1 }, (_, i) => Math.ceil(min) + i).filter((n) => n <= max);
 
   return (
-    <section className="radio" data-presence={presence} data-locked={locked || undefined} aria-label="Spirit Radio">
+    <section className="radio" data-presence={presence} data-intensity={intensity} data-locked={locked || undefined} aria-label="Spirit Radio">
       <div className="radio__cabinet">
         <div className="radio__top">
           <span className="radio__brand">Spirit Radio</span>
@@ -101,7 +104,7 @@ export function SpiritRadio({ frequency, onTune, bands, presence, mood = "curiou
           <StaticNoise level={(1 - clarity) * 0.22} className="radio__glass-noise" tint={[199, 167, 108]} />
           {presence !== "absent" && (
             <div className="radio__apparition">
-              <Ghost presence={presence} mood={mood} label={presence === "present" ? `${spiritName} is inside the radio` : undefined} />
+              <Ghost presence={presence} mood={mood} intensity={intensity} label={presence === "present" ? `${spiritName} is inside the radio` : undefined} />
             </div>
           )}
           <div className="radio__scale" aria-hidden="true">

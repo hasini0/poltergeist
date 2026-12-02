@@ -79,6 +79,16 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
   return <PrefsContext.Provider value={value}>{children}</PrefsContext.Provider>;
 }
 
+/**
+ * Presentation intensity for one component. A vessel may be given its own value (e.g. a virtual phone
+ * whose participant chose Friendly); otherwise it follows this device's setting.
+ * Presentation only: it never changes gameplay, clues or story progress.
+ */
+export function useIntensity(override?: Intensity): Intensity {
+  const { intensity } = usePrefs();
+  return override ?? intensity;
+}
+
 export function usePrefs(): PrefsValue {
   const ctx = useContext(PrefsContext);
   if (!ctx) throw new Error("usePrefs must be used inside PrefsProvider");

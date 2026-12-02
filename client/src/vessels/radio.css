@@ -24,6 +24,10 @@
 .radio[data-locked] .radio__glass { background: radial-gradient(ellipse at 50% 120%, #fff1c9 0%, #e0b56a 40%, #8a5f2c 100%); }
 .radio__glass-noise { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: multiply; }
 .radio__apparition { position: absolute; left: 50%; top: -14%; width: 34%; translate: -50% 0; opacity: 0.45; mix-blend-mode: multiply; filter: invert(1) sepia(1) saturate(0.6); }
+.radio[data-presence="present"] .radio__apparition,
+.radio[data-presence="arriving"] .radio__apparition,
+.radio[data-presence="recovering"] .radio__apparition { opacity: 0.85; width: 40%; }
+.radio[data-presence="present"] .radio__glass { box-shadow: inset 0 0 0 3px #c7a76c, inset 0 0 0 5px #3b2416, inset 0 0 40px 4px color-mix(in srgb, var(--dread) 55%, transparent); }
 .radio__scale { position: absolute; left: 6%; right: 6%; top: 18px; height: 46px; }
 .radio__mark { position: absolute; top: 0; width: 1px; height: 12px; background: #3b2416; }
 .radio__mark em { position: absolute; top: 15px; left: 50%; translate: -50% 0; font-style: normal; font-family: var(--font-display); font-size: 0.62rem; color: #3b2416; }

@@ -76,7 +76,24 @@ export const vesselStore = {
   },
 };
 
-/** Join URL from the server's joinPath (only sessionId + joinToken; never the host credential). */
+const LOOPBACK = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);
+
+/** True when a URL only works on this computer (a phone scanning it would fail). */
+export function isLoopbackUrl(url: string): boolean {
+  try {
+    return LOOPBACK.has(new URL(url).hostname);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Join URL from the server's joinPath (only sessionId + joinToken; never the host credential).
+ * When the host browses at localhost during development, swap in this machine's LAN address so the
+ * QR code works from a phone on the same Wi-Fi.
+ */
 export function joinUrl(joinPath: string): string {
-  return new URL(joinPath, window.location.origin).toString();
+  const here = new URL(window.location.href);
+  if (LOOPBACK.has(here.hostname) && typeof __LAN_HOST__ === "string" && __LAN_HOST__) here.hostname = __LAN_HOST__;
+  return new URL(joinPath, here.origin).toString();
 }

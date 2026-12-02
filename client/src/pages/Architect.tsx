@@ -83,7 +83,7 @@ export function Architect() {
         <h1 className="display page-head__title">Design a haunting</h1>
         <div className="page-head__row">
           <span className="pill">Built from templates</span>
-          <span className="pill">Checked against the engine schema</span>
+          <span className="pill">Checked by the engine validator</span>
         </div>
       </header>
 
@@ -248,10 +248,10 @@ export function Architect() {
                 </div>
                 <h3>{result.ok ? "Your ritual is stable" : "The ritual will not hold"}</h3>
                 <p className="muted">
-                  Built from templates (not AI) and checked against the engine's experience schema: required fields, puzzle types and placement. The graph shows the
+                  Built from templates (not AI) and checked by the engine's own validator: required fields, puzzle types and placement, every reference and the path to the ending. The graph shows the
                   path from awakening to release.
                 </p>
-                {result.notes.map((n) => (
+                {[...result.notes, ...(result.ok ? result.warnings : [])].map((n) => (
                   <p key={n} className="inspect__note">
                     {n}
                   </p>

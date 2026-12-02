@@ -14,7 +14,7 @@ import { HauntedPortrait } from "../vessels/HauntedPortrait.tsx";
 import { SpiritDetector } from "../vessels/SpiritDetector.tsx";
 import { SuspenseVeil } from "../vessels/SuspenseVeil.tsx";
 import { VesselSevered } from "../vessels/VesselSevered.tsx";
-import { hostStore, joinUrl } from "./credentials.ts";
+import { hostStore, isLoopbackUrl, joinUrl } from "./credentials.ts";
 import { BUILT_INS } from "./story.ts";
 import { useHostSession } from "./useHostSession.ts";
 import { useSpiritPresence } from "./useSpiritPresence.ts";
@@ -112,6 +112,7 @@ export function LivePossessionStage({ onUnavailable }: { onUnavailable: () => vo
                 {host.creds ? (
                   <>
                     <p className="hero__qr-title">Scan with your phone</p>
+                    {isLoopbackUrl(qrUrl) && <p className="hero__qr-warn">This code points to “localhost”, which a phone can't open. Open this page using your computer's network address instead.</p>}
                     <div className="hero__qr-code">
                       <QRCodeSVG value={qrUrl} size={132} bgColor="transparent" fgColor="#e7e0d4" level="M" />
                     </div>

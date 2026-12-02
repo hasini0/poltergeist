@@ -1,5 +1,5 @@
 // Builds many Architect combinations and checks each against the REAL shared ExperienceSchema
-// (inside buildExperience) plus graph checks: references exist, every node reachable, an ending
+// (via Kiro's validateExperience inside buildExperience) plus graph checks: references exist, every node reachable, an ending
 // reachable, and every step completable with something the client supports.
 import fs from "node:fs";
 import { ExperienceSchema, normalizeAnswer, type Experience, type VesselRole } from "@poltergeist/shared";
@@ -73,7 +73,8 @@ LIBRARY.themes.forEach((theme, ti) =>
       };
       const r = buildExperience(draft, `t${ti}${ri}${di}`);
       if (!r.ok) return void (failed++, console.log("SCHEMA FAIL", theme.id, vessels.join("+"), r.issues.slice(0, 3)));
-      if (r.experience.puzzles.length === 0 && !r.experience.nodes.some((n) => n.edges.length)) return void rejected++;
+      // No puzzle fits these vessels: valid but empty; the Architect blocks Summon for it.
+      if (r.experience.nodes.length < 2) return void rejected++;
       const errs = check(r.experience);
       if (errs.length) return void (failed++, console.log("GRAPH FAIL", theme.id, vessels.join("+"), errs));
       built++;

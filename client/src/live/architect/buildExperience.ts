@@ -1,13 +1,13 @@
 /**
  * The Haunt Architect's template builder (deterministic, no AI).
  *
- * Turns the creator's choices into a complete `Experience` in Kiro's shared schema and validates it with
- * the real `ExperienceSchema` (to be replaced by `validateExperience` when exported). The same runtime
+ * Turns the creator's choices into a complete `Experience` in Kiro's shared schema and runs Kiro's real
+ * `validateExperience` (schema, references, start/end, allowed types, size) on it. The same runtime
  * executes it: it is sent inline with `session:create`. Everything a player needs (title, prompts,
  * puzzle placement, dial/choice data, clues) lives in the document itself, so custom stories need no
  * side files. Nothing story-specific lives in the engine or the UI.
  */
-import { ExperienceSchema, type Experience, type Mood, type VesselRole } from "@poltergeist/shared";
+import { validateExperience, type Experience, type Mood, type VesselRole } from "@poltergeist/shared";
 import library from "../../../../content/templates/library.json";
 import folklore from "../../../../content/folklore/entries.json";
 
@@ -26,7 +26,7 @@ export interface ArchitectDraft {
 }
 
 export type BuildResult =
-  | { ok: true; experience: Experience; notes: string[] }
+  | { ok: true; experience: Experience; notes: string[]; warnings: string[] }
   | { ok: false; issues: string[]; notes: string[] };
 
 type Line = { haunted: string; friendly: string };
@@ -156,7 +156,12 @@ export function buildExperience(d: ArchitectDraft, uniqueSuffix: string): BuildR
   nodes.push({
     id: "n-end",
     sceneId: "s-end",
-    onEnter: [say("d-outro", theme.outro), { type: "unlockFolklore", folkloreId: theme.folkloreId }, { type: "endExperience" }],
+    onEnter: [
+      ...(steps.length === 0 && !hasPortrait ? [intro] : []),
+      say("d-outro", theme.outro),
+      { type: "unlockFolklore" as const, folkloreId: theme.folkloreId },
+      { type: "endExperience" as const },
+    ],
     activePuzzleIds: [],
     edges: [],
   });
@@ -180,9 +185,9 @@ export function buildExperience(d: ArchitectDraft, uniqueSuffix: string): BuildR
       .map((f) => ({ id: f.id, title: f.title, source: f.sources[0]?.label ?? 'Wikipedia, "Halloween"' })),
   };
 
-  const parsed = ExperienceSchema.safeParse(candidate);
-  if (!parsed.success) return { ok: false, issues: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`), notes };
-  return { ok: true, experience: parsed.data, notes };
+  const v = validateExperience(candidate);
+  if (!v.ok) return { ok: false, issues: v.errors.map((i) => `${i.path}: ${i.message}`), notes };
+  return { ok: true, experience: v.experience, notes, warnings: v.warnings.map((w) => `${w.path}: ${w.message}`) };
 }
 
 function slug(s: string) {

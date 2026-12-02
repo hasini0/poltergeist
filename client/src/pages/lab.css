@@ -34,3 +34,4 @@
   .lab__phone { max-width: 260px; margin-inline: auto; width: 100%; }
   .lab__status { margin-left: 0; }
 }
+.look-switch button { min-height: 32px; padding-inline: 0.75rem; }

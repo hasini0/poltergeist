@@ -38,3 +38,4 @@
   .site-header__nav { order: 3; width: 100%; gap: 1.1rem; overflow-x: auto; padding-bottom: 0.3rem; }
   .prefs { margin-left: auto; }
 }
+.prefs__seg button { min-height: 36px; }

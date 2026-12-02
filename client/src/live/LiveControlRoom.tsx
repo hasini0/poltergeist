@@ -10,7 +10,7 @@ import type { DomainEvent } from "@poltergeist/shared";
 import { StateScreen } from "../design/StateScreen.tsx";
 import { Ghost } from "../spirit/Ghost.tsx";
 import { ClueList } from "../vessels/ClueList.tsx";
-import { hostStore, joinUrl } from "./credentials.ts";
+import { hostStore, isLoopbackUrl, joinUrl } from "./credentials.ts";
 import { ghostMoodOf } from "./useSpiritPresence.ts";
 import { useHostSession } from "./useHostSession.ts";
 import "../pages/control.css";
@@ -73,6 +73,17 @@ export function LiveControlRoom() {
           </button>
         </div>
       </header>
+      {(() => {
+        // A role that was in play but has no live device can block a story step (e.g. the knock ritual).
+        const assigned = new Set(hv.vessels.filter((v) => v.role).map((v) => v.role));
+        const live = new Set(hv.vessels.filter((v) => v.role && v.connected && !v.severed).map((v) => v.role));
+        const missing = [...assigned].filter((r) => !live.has(r));
+        return missing.length > 0 && hv.phase !== "ended" ? (
+          <p className="control__warning" role="alert">
+            No live {missing.join(" or ")}. If the story needs it, give that role to another device below (the role menu on each row).
+          </p>
+        ) : null;
+      })()}
       {notice && (
         <p className="pill pill--dread" role="alert">
           {notice}
@@ -140,6 +151,7 @@ export function LiveControlRoom() {
             <div>
               <strong className="serif">Invite another vessel</strong>
               <p className="muted">Each device picks Friendly or Haunted for itself.</p>
+              {isLoopbackUrl(invite) && <p className="control__warning">This link uses “localhost”, which phones can't open. Open the site via your computer's network address.</p>}
               <button type="button" className="btn btn--small btn--quiet" onClick={() => void navigator.clipboard?.writeText(invite).then(() => setCopied(true))}>
                 <Copy size={13} aria-hidden="true" /> {copied ? "Copied" : "Copy link"}
               </button>

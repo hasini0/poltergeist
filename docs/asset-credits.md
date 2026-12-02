@@ -1,12 +1,41 @@
-# Asset credits
+# Assets, content and third-party credits
 
+## Visuals and sound (original)
 | Asset | Source | License |
 |---|---|---|
-| Ghost figure, portrait painting, gilt frame, candles, detector gauge, radio cabinet, ornaments, favicon | Original SVG/CSS written for this project | MIT (this repo) |
+| Ghost, portrait painting, gilt frame, candles, detector gauge, radio cabinet, device frames, ornaments, favicon | Original SVG/CSS written for this project | MIT (this repo) |
 | Film grain, canvas craquelure, TV/radio static | Generated procedurally (SVG `feTurbulence`, canvas noise) | MIT (this repo) |
-| All sounds (drone, knocks, whoosh, chime, static) | Synthesised live with the Web Audio API in `client/src/audio/sound.ts`; no audio files | MIT (this repo) |
-| Cinzel, Cormorant Garamond, Inter fonts | Google Fonts | SIL Open Font License 1.1 |
-| Icons | lucide-react | ISC |
-| QR codes | qrcode.react | ISC |
+| All sounds (drone, knocks, whoosh, chime, static) | Synthesised live with the Web Audio API (`client/src/audio/sound.ts`); no audio files | MIT (this repo) |
 
-No third-party images, recordings, film characters or music are used.
+No third-party images, photos, recordings, film or game characters, or music are used.
+
+## Fonts
+| Font | Source | License |
+|---|---|---|
+| Cinzel, Cormorant Garamond, Inter | Google Fonts (loaded from fonts.googleapis.com) | SIL Open Font License 1.1 |
+
+Note: loading fonts from Google sends the visitor's IP address to Google. Self-hosting the fonts would avoid that.
+
+## Story and folklore text
+- Both stories, all dialogue, riddles and the Architect template library are original writing for this project.
+- Grimoire pages (`content/folklore/entries.json`) are our own short summaries, checked on Dec 3, 2026 against the
+  Wikipedia articles each entry cites (Jack-o'-lantern, Samhain, Trick-or-treating, Halloween, Soul cake). No text is
+  copied from them. History and legend are kept separate on every page.
+
+## Libraries (runtime)
+| Package | Use | License |
+|---|---|---|
+| react, react-dom | UI | MIT |
+| react-router-dom | Routing | MIT |
+| socket.io, socket.io-client | Realtime transport | MIT |
+| express | HTTP server | MIT |
+| zod | Schemas (shared package) | MIT |
+| qrcode.react | QR codes | ISC |
+| lucide-react | Icons | ISC |
+| tsx | Runs the TypeScript server | MIT |
+
+Development: vite, @vitejs/plugin-react, typescript, vitest, fast-check, concurrently (all MIT).
+
+## AI tools used to build it
+Kiro (specs, steering, engine, server) and Claude Code (frontend, content, docs). See `docs/kiro-usage.md` (to be written
+from real records) and `docs/development-log.md`.

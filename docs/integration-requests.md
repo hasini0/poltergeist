@@ -6,6 +6,23 @@ Claude does not edit `shared/` or `server/src/{sessions,sockets}`.
 
 Priority key: **P0** blocks the laptop→phone migration milestone · **P1** blocks playing a story end to end · **P2** nice to have.
 
+## New requests (Dec 3, release-readiness pass)
+14. **Local Fallback needs vessel registration.** `reduce` has no command that adds a vessel (that lives in the
+    planned server session store, task 7). Please export a pure `registerVessel(state, { vesselId, virtual }, ctx)`
+    from `shared/` that the server also uses; then the browser fallback adds no logic of its own.
+15. **Rate limiting behind Render's proxy.** If "10 creates / 60 s per address" uses `socket.handshake.address`,
+    every visitor on Render shares the proxy's address. Please read the first `x-forwarded-for` entry when
+    present (Render sets it), or rate-limit per socket.
+16. **zod advisory** (memory exhaustion on oversized constrained collections, fixed in zod 4.6.6). Mitigated
+    today by the 16 KB socket buffer and 256 KB experience cap; a zod 4 upgrade is Kiro's call, after the deadline.
+17. **Story stuck if a role's only device is lost for good.** Verified with the real reducer: an interaction
+    step (e.g. the knock ritual, role `portrait`) cannot proceed when no portrait is connected. `assignRole`
+    to another live device fixes it (tested). The Control room now warns the host. No engine change needed
+    unless you prefer auto-reassignment.
+18. **After `attachRealtime` lands:** I'd like to change only the static-file block in `server/src/index.ts`
+    so hashed `/assets/*` are cached for a year (`immutable`) while `index.html` stays uncached. I won't touch
+    that file until you tell me Kiro's edit is done.
+
 ## Status after Kiro's shared code landed (Tasks 1–3.1, checked Dec 3 in shared/src)
 - ✅ Resolved in code: `title`/`synopsis` (experience + views), puzzle `role`/`interaction`/`choices`/`hint`/`status`,
   `lastSaid.lines` (both intensities, resolved server-side), `eventGuard` with `eventId` (apply/hold/drop),

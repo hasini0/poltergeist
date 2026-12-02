@@ -126,3 +126,4 @@
 }
 
 :root[data-motion="reduced"] .hero__possess { animation: none; }
+.hero__qr-warn { margin: 0; font-size: 0.72rem; color: color-mix(in srgb, var(--dread) 55%, white); max-width: 22ch; }

@@ -63,3 +63,4 @@
   .acts__name { font-size: 0.6rem; letter-spacing: 0.02em; }
   .vessel-row { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "icon info" "role role" "actions actions"; }
 }
+.control__warning { margin: 0 0 1rem; padding: 0.7rem 1rem; border: 1px solid color-mix(in srgb, var(--dread) 60%, transparent); background: color-mix(in srgb, var(--dread) 12%, transparent); font-size: 0.92rem; }

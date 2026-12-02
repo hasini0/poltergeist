@@ -6,7 +6,7 @@
   --burgundy: #421722;
   --blood: #9e2638;
   --gold: #c7a76c;
-  --gold-dim: #8c7443;
+  --gold-dim: #a38858; /* 5:1+ on every dark surface (was #8c7443, 4.2:1) */
   --spectral: #8966d9;
   --spectral-soft: #b9a3f0;
   --ivory: #e7e0d4;

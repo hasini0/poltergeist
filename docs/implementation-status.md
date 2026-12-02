@@ -68,6 +68,17 @@ Visual layer done (Dec 3), driven by PREVIEW data only (`client/src/preview/`). 
 - 🟨 `/demo` written (`client/src/live/VirtualDemo.tsx`): host + 3 virtual vessels on real sockets, real sever/restore, spirit trail between frames. Blocked on shared exports; offline fallback blocked on request #7
 - ⬜ Phone test on deployed URL · ⬜ README · ⬜ kiro-usage.md · ⬜ video · ⬜ Devpost · ⬜ blog · ⬜ social
 
+## Release readiness (Claude, Dec 3)
+- ✅ `npm run test:stories`: both built-ins + 8 generated stories played to the end on Kiro's real `reduce`/`projectForVessel`, clean and with a mid-story disconnect + grace + recovery: 20/20 pass; no answers in any vessel view
+- ✅ Builder and content check now use Kiro's `validateExperience`
+- ✅ LAN pairing: dev QR/invite links use the Mac's network address instead of localhost; warning shown if a link would still be localhost
+- ✅ Mobile/a11y sweep at 375 px: no sideways scroll on any route (fixed laptop-base overflow), no control under 32 px, all controls named, one h1 per page, text contrast ≥ 4.5:1 (gold-dim raised to 5.2:1+)
+- ✅ Control room warns when a role has no live device (story could stall); reassigning fixes it (tested on the real reducer)
+- ✅ Security sweep: no secrets, no env files, no raw HTML/eval, no credentials in URLs/logs; prod audit advisories documented in docs/integration-requests.md
+- ✅ README rewritten for players/judges; docs/deploy-render.md; docs/e2e-checklist.md; asset credits updated
+- ⬜ Local fallback: waits on a shared `registerVessel` helper (request #14)
+- ⬜ Real device tests (Mac + phone): wait on Kiro's socket server
+
 ## Known limitations (keep honest)
 - Puzzle answers of built-in and Architect stories are visible in the browser bundle (snapshots never send them).
 - Local fallback waits on Kiro exporting reduce + projections + validateExperience.

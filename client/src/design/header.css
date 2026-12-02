@@ -1,0 +1,40 @@
+.site-header {
+  position: sticky; top: 0; z-index: 40;
+  background: linear-gradient(180deg, rgb(9 9 13 / 0.92), rgb(9 9 13 / 0.6));
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.site-header__inner {
+  width: min(1180px, 100% - 32px); margin-inline: auto;
+  display: flex; align-items: center; gap: 1.5rem; min-height: 60px;
+}
+.site-header__logo {
+  display: flex; align-items: center; gap: 0.6rem; text-decoration: none; color: var(--ivory);
+  font-family: var(--font-display); letter-spacing: 0.3em; text-transform: uppercase; font-size: 0.9rem;
+}
+.site-header__nav { display: flex; gap: 1.4rem; margin-right: auto; }
+.site-header__nav a {
+  text-decoration: none; color: var(--ivory-dim); font-size: 0.82rem; letter-spacing: 0.12em; text-transform: uppercase;
+  padding-block: 0.3rem; border-bottom: 1px solid transparent; transition: color 0.2s, border-color 0.2s;
+}
+.site-header__nav a:hover, .site-header__nav a.active { color: var(--ivory); border-color: var(--gold); }
+
+.prefs { display: flex; align-items: center; gap: 0.4rem; }
+.prefs__seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; }
+.prefs__seg button {
+  border: 0; background: none; padding: 0.35rem 0.75rem; border-radius: 999px; cursor: pointer;
+  font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ivory-dim);
+}
+.prefs__seg button.is-on { background: color-mix(in srgb, var(--dread) 35%, transparent); color: var(--ivory); }
+.prefs__icon {
+  display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%;
+  border: 1px solid var(--line); background: none; cursor: pointer; color: var(--ivory-dim);
+}
+.prefs__icon[aria-pressed="true"] { color: var(--gold); border-color: var(--line-strong); }
+
+@media (max-width: 760px) {
+  .site-header__inner { flex-wrap: wrap; gap: 0.2rem 1rem; padding-block: 0.4rem; }
+  .site-header__logo span { display: none; }
+  .site-header__nav { order: 3; width: 100%; gap: 1.1rem; overflow-x: auto; padding-bottom: 0.3rem; }
+  .prefs { margin-left: auto; }
+}

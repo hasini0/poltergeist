@@ -1,32 +1,39 @@
+/* POLTERGEIST design tokens. All colours, type and motion values live here. */
 :root {
   --obsidian: #09090d;
   --charcoal: #141219;
+  --crypt: #1c1822;
   --burgundy: #421722;
   --blood: #9e2638;
   --gold: #c7a76c;
+  --gold-dim: #8c7443;
   --spectral: #8966d9;
+  --spectral-soft: #b9a3f0;
   --ivory: #e7e0d4;
+  --ivory-dim: #a9a197;
   --pumpkin: #d77824;
+  --moss: #6f8a5a;
+
+  --line: rgb(199 167 108 / 0.22);
+  --line-strong: rgb(199 167 108 / 0.5);
+  --panel: rgb(20 18 25 / 0.78);
+
+  /* Accent for supernatural pressure. Friendly mode swaps it warm. */
+  --dread: var(--blood);
+  --aura: var(--spectral);
 
   --font-display: "Cinzel", "Cormorant Garamond", Georgia, serif;
   --font-serif: "Cormorant Garamond", Georgia, serif;
   --font-body: "Inter", system-ui, sans-serif;
 
+  --radius: 4px;
+  --ease-spirit: cubic-bezier(0.22, 0.8, 0.2, 1);
+  --shadow-deep: 0 30px 80px -20px rgb(0 0 0 / 0.85);
+
   color-scheme: dark;
 }
 
-*, *::before, *::after { box-sizing: border-box; }
-html, body, #root { min-height: 100%; }
-body {
-  margin: 0;
-  background: var(--obsidian);
-  color: var(--ivory);
-  font-family: var(--font-body);
-  line-height: 1.55;
-  -webkit-font-smoothing: antialiased;
-}
-:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+:root[data-intensity="friendly"] {
+  --dread: var(--pumpkin);
+  --aura: #e7b86a;
 }

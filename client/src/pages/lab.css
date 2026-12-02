@@ -1,0 +1,31 @@
+.lab { padding-bottom: 4rem; }
+.lab__lede { margin: 0; max-width: 60ch; }
+.lab__controls { display: flex; flex-wrap: wrap; gap: 1.2rem 2rem; align-items: flex-end; padding: 1rem 1.2rem; margin-bottom: 2rem; }
+.lab__group { display: grid; gap: 0.45rem; }
+.lab__group .input { min-height: 40px; text-transform: capitalize; }
+.lab__row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.lab__status { margin: 0 0 0 auto; font-family: var(--font-serif); font-style: italic; font-size: 1.1rem; color: var(--gold); min-width: 16ch; }
+
+.lab__stage { display: grid; grid-template-columns: 1.35fr 0.62fr 1.05fr; gap: 1.6rem; align-items: end; }
+.lab__laptop .portrait__frame { width: min(100%, 210px); }
+.lab__tablet .device__screen { align-items: start; overflow-y: auto; }
+.lab__tablet .radio { gap: 0.5rem; }
+.lab__tablet .radio__cabinet { padding: 0.7rem; }
+.lab__tablet .radio__glass { height: 92px; }
+.lab__tablet .radio__grille { height: 64px; }
+.lab__tablet .radio__knob { width: 58px; height: 58px; }
+.lab__tablet .radio__caption { padding: 0.5rem 0.7rem; }
+.lab__tablet .radio__caption-text { font-size: 1rem; }
+
+.lab__log { list-style: none; margin: 2rem 0 0; padding: 0; display: grid; gap: 0.3rem; font-size: 0.82rem; color: var(--ivory-dim); }
+.lab__log li::before { content: "· "; color: var(--gold); }
+
+@media (max-width: 980px) {
+  .lab__stage { grid-template-columns: 1fr 1fr; }
+  .lab__laptop { grid-column: 1 / -1; max-width: 560px; margin-inline: auto; width: 100%; }
+}
+@media (max-width: 600px) {
+  .lab__stage { grid-template-columns: 1fr; }
+  .lab__phone { max-width: 260px; margin-inline: auto; width: 100%; }
+  .lab__status { margin-left: 0; }
+}

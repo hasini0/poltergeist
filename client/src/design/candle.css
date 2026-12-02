@@ -1,0 +1,29 @@
+.candle { position: relative; aspect-ratio: 40 / 110; flex: none; }
+.candle__svg { position: relative; width: 100%; height: 100%; overflow: visible; }
+.candle__flame {
+  transform-origin: 20px 38px; transform-box: view-box;
+  animation: flame var(--flicker) ease-in-out infinite;
+}
+.candle:not(.is-lit) .candle__flame { display: none; }
+.candle__halo {
+  position: absolute; left: 50%; top: 2%;
+  width: 380%; aspect-ratio: 1; translate: -50% -42%;
+  background: radial-gradient(circle, rgb(255 196 110 / 0.28), rgb(215 120 36 / 0.08) 40%, transparent 68%);
+  animation: halo var(--flicker) ease-in-out infinite;
+  pointer-events: none; mix-blend-mode: screen;
+}
+.candle:not(.is-lit) .candle__halo { display: none; }
+
+@keyframes flame {
+  0%, 100% { transform: scale(1, 1) skewX(0deg); }
+  20% { transform: scale(0.94, 1.06) skewX(2deg); }
+  40% { transform: scale(1.04, 0.95) skewX(-3deg); }
+  55% { transform: scale(0.97, 1.1) skewX(1deg); }
+  75% { transform: scale(1.02, 0.97) skewX(-1deg); }
+}
+@keyframes halo {
+  0%, 100% { opacity: 0.9; }
+  30% { opacity: 0.7; }
+  55% { opacity: 1; }
+  80% { opacity: 0.78; }
+}

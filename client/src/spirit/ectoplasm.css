@@ -1,0 +1,21 @@
+.ecto { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.ecto__p {
+  position: absolute; left: 50%; top: 42%;
+  border-radius: 50%;
+  background: var(--ghost-eye, #e9e3ff);
+  box-shadow: 0 0 10px 2px var(--ghost-glow, rgb(185 163 240 / 0.6));
+  opacity: 0;
+}
+.ecto--in .ecto__p { animation: ecto-in 1.3s var(--ease-spirit) both; }
+.ecto--out .ecto__p { animation: ecto-out 1.2s cubic-bezier(0.3, 0, 0.6, 1) both; }
+
+@keyframes ecto-in {
+  0% { opacity: 0; transform: rotate(var(--a)) translateX(calc(var(--d) * 1.6)) scale(0.4); }
+  30% { opacity: 0.9; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateX(0) scale(1); }
+}
+@keyframes ecto-out {
+  0% { opacity: 0; transform: rotate(var(--a)) translateX(0) scale(1); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--d)) translateY(-40%) scale(0.3); }
+}

@@ -1,0 +1,62 @@
+import { Link, NavLink } from "react-router-dom";
+import { Volume2, VolumeX, Wind, Pause } from "lucide-react";
+import { usePrefs } from "../prefs/PrefsContext.tsx";
+import "./header.css";
+
+export function SiteHeader() {
+  return (
+    <header className="site-header">
+      <div className="site-header__inner">
+        <Link to="/" className="site-header__logo" aria-label="POLTERGEIST home">
+          <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
+            <path d="M16 3c-5.5 0-9 4-9 9.5V29l3-2.2 3 2.2 3-2.2 3 2.2 3-2.2 3 2.2V12.5C25 7 21.5 3 16 3z" fill="var(--ivory)" />
+            <ellipse cx="12.5" cy="13" rx="2" ry="2.6" fill="var(--obsidian)" />
+            <ellipse cx="19.5" cy="13" rx="2" ry="2.6" fill="var(--obsidian)" />
+          </svg>
+          <span>Poltergeist</span>
+        </Link>
+        <nav className="site-header__nav" aria-label="Main">
+          <NavLink to="/architect">Create</NavLink>
+          <NavLink to="/control">Control room</NavLink>
+          <NavLink to="/lab">Vessel lab</NavLink>
+        </nav>
+        <PrefsControls />
+      </div>
+    </header>
+  );
+}
+
+export function PrefsControls() {
+  const { sound, reducedMotion, intensity, update } = usePrefs();
+  return (
+    <div className="prefs" role="group" aria-label="Experience settings">
+      <div className="prefs__seg" role="radiogroup" aria-label="Intensity">
+        {(["friendly", "haunted"] as const).map((v) => (
+          <button key={v} type="button" role="radio" aria-checked={intensity === v} className={intensity === v ? "is-on" : ""} onClick={() => update({ intensity: v })}>
+            {v === "friendly" ? "Friendly" : "Haunted"}
+          </button>
+        ))}
+      </div>
+      <button
+        type="button"
+        className="prefs__icon"
+        aria-pressed={sound}
+        aria-label={sound ? "Turn sound off" : "Turn sound on"}
+        title={sound ? "Sound on" : "Sound off"}
+        onClick={() => update({ sound: !sound })}
+      >
+        {sound ? <Volume2 size={18} /> : <VolumeX size={18} />}
+      </button>
+      <button
+        type="button"
+        className="prefs__icon"
+        aria-pressed={reducedMotion}
+        aria-label={reducedMotion ? "Allow full motion" : "Reduce motion"}
+        title={reducedMotion ? "Reduced motion" : "Full motion"}
+        onClick={() => update({ motion: reducedMotion ? "full" : "reduced" })}
+      >
+        {reducedMotion ? <Pause size={18} /> : <Wind size={18} />}
+      </button>
+    </div>
+  );
+}

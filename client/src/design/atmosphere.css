@@ -1,0 +1,55 @@
+.atmo { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+
+.atmo__base {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 110%, rgb(66 23 34 / 0.75), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 15% -10%, rgb(137 102 217 / 0.14), transparent 70%),
+    radial-gradient(ellipse 50% 35% at 90% 10%, rgb(199 167 108 / 0.07), transparent 70%),
+    linear-gradient(180deg, #0b0a10, var(--obsidian) 40%, #0c080b);
+  transition: background 1s;
+}
+:root[data-intensity="friendly"] .atmo__base {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 110%, rgb(215 120 36 / 0.28), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 15% -10%, rgb(199 167 108 / 0.14), transparent 70%),
+    linear-gradient(180deg, #100d0c, #0d0a0b 40%, #120c09);
+}
+
+.atmo__fog {
+  position: absolute; width: 160%; height: 60%; left: -30%;
+  background:
+    radial-gradient(ellipse 30% 40% at 20% 50%, rgb(231 224 212 / 0.06), transparent 70%),
+    radial-gradient(ellipse 25% 35% at 60% 60%, rgb(185 163 240 / 0.05), transparent 70%),
+    radial-gradient(ellipse 30% 45% at 85% 40%, rgb(231 224 212 / 0.05), transparent 70%);
+  filter: blur(20px);
+  will-change: transform;
+}
+.atmo__fog--a { bottom: -10%; animation: fog-drift 70s linear infinite alternate; }
+.atmo__fog--b { bottom: 15%; opacity: 0.7; animation: fog-drift 95s linear infinite alternate-reverse; }
+@keyframes fog-drift { from { transform: translateX(-12%); } to { transform: translateX(12%); } }
+
+.atmo__mote {
+  position: absolute; bottom: -10px; border-radius: 50%;
+  background: rgb(231 214 180 / 0.55); box-shadow: 0 0 6px rgb(231 214 180 / 0.6);
+  animation: mote-rise linear infinite;
+}
+@keyframes mote-rise {
+  0% { transform: translate(0, 0); opacity: 0; }
+  10% { opacity: 0.8; }
+  50% { transform: translate(30px, -50vh); }
+  90% { opacity: 0.6; }
+  100% { transform: translate(-20px, -105vh); opacity: 0; }
+}
+
+.atmo__grain {
+  position: absolute; inset: -50%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.07; mix-blend-mode: overlay;
+}
+
+.atmo__vignette {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 120% 90% at 50% 45%, transparent 55%, rgb(0 0 0 / 0.75));
+}
+:root[data-motion="reduced"] .atmo__motes { display: none; }

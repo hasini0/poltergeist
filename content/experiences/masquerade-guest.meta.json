@@ -1,13 +1,14 @@
 {
-  "$comment": "Presentation metadata the engine schema does not carry yet (see docs/integration-requests.md #1-#3). Public data only: no answers.",
+  "$comment": "Presentation metadata the engine schema does not carry yet (title, puzzle placement, radio stations). Public data only: no answers.",
   "experienceId": "masquerade-guest",
   "title": "The Masquerade Guest",
-  "synopsis": "A Halloween ball where every guest is masked but one. A short haunting about why we dress up on All Hallows' Eve.",
-  "minutes": 5,
+  "synopsis": "A Halloween ball where every guest is masked but one. A short haunting about why we dress up and go door to door on All Hallows' Eve.",
+  "minutes": 6,
   "puzzles": {
-    "pm-disguise": { "role": "detector", "prompt": "Why do the living hide their faces tonight?", "inputLabel": "They wear a…" }
+    "pm-disguise": { "role": "detector", "prompt": "Why do the living hide their faces tonight?", "inputLabel": "They wear a…" },
+    "pm-souling": { "role": "radio", "prompt": "What did the soulers ask for at the door?", "inputLabel": "They were given…" }
   },
-  "radioBands": [{ "frequency": 101.3, "interaction": "tuned", "message": "…music from a ballroom that closed long ago…" }],
+  "radioBands": [{ "frequency": 101.3, "interaction": "tuned", "message": "…a waltz from a ballroom that closed long ago…" }],
   "ambient": {
     "knock": "[a gloved knock]",
     "migrate": "[a swirl of silk]",

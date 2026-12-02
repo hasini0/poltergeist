@@ -1,0 +1,16 @@
+.state-screen {
+  position: relative; display: grid; justify-items: center; text-align: center; gap: 0.8rem;
+  width: min(520px, 100% - 32px); margin-inline: auto; padding-block: clamp(3rem, 10vh, 6rem);
+  --tone: var(--spectral);
+}
+.state-screen[data-tone="dread"] { --tone: var(--dread); }
+.state-screen[data-tone="gold"] { --tone: var(--gold); }
+.state-screen__halo {
+  position: absolute; top: 2rem; left: 50%; width: 260px; aspect-ratio: 1; translate: -50% 0;
+  background: radial-gradient(circle, color-mix(in srgb, var(--tone) 30%, transparent), transparent 65%);
+  filter: blur(10px); pointer-events: none;
+}
+.state-screen__ghost { position: relative; width: 120px; }
+.state-screen__title { position: relative; margin: 0; font-size: clamp(1.6rem, 5vw, 2.2rem); }
+.state-screen__text { margin: 0; font-family: var(--font-serif); font-size: 1.2rem; color: var(--ivory-dim); max-width: 36ch; }
+.state-screen__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin-top: 0.6rem; }

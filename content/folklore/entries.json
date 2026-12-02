@@ -1,13 +1,16 @@
 {
-  "$comment": "Grimoire pages. Each separates documented history from legend and cites a source the reader can check. Reviewed by: (fill in before submission).",
+  "$comment": "Grimoire pages. Each separates documented history from legend. Claims were checked on Dec 3, 2026 against the cited Wikipedia pages (Britannica refused automated access, so it is no longer cited). A human should re-read the pages before submission.",
   "entries": [
     {
       "id": "f-jack-o-lantern",
       "title": "The jack-o'-lantern",
-      "history": "In Ireland and Scotland, people carved faces into turnips and other root vegetables and lit them from inside around Halloween. In North America the custom moved to the pumpkin, which was larger and easier to carve.",
+      "history": "In Ireland, Scotland, Wales and England, people hollowed out turnips and other root vegetables, carved faces into them and lit them from inside at Halloween. In North America the custom moved to the pumpkin.",
       "legend": "Irish folktales tell of Stingy Jack, a man who tricked the Devil and was refused entry to both heaven and hell. He wanders the night with a coal inside a carved turnip to light his way.",
       "sources": [
-        { "label": "Encyclopaedia Britannica, \"Jack-o'-lantern\"", "url": "https://www.britannica.com/topic/jack-o-lantern" }
+        {
+          "label": "Wikipedia, \"Jack-o'-lantern\"",
+          "url": "https://en.wikipedia.org/wiki/Jack-o%27-lantern"
+        }
       ],
       "unlockedBy": "The Curse of the Hollow Lantern"
     },
@@ -15,8 +18,13 @@
       "id": "f-samhain",
       "title": "Samhain",
       "history": "Samhain is a Gaelic festival marking the end of the harvest and the start of winter, held around 31 October to 1 November. Many Halloween customs in Ireland and Scotland are connected to it.",
-      "legend": "It was widely believed that at Samhain the boundary between this world and the otherworld grew thin, so spirits and fairies could pass through more easily.",
-      "sources": [{ "label": "Encyclopaedia Britannica, \"Samhain\"", "url": "https://www.britannica.com/topic/Samhain" }],
+      "legend": "Samhain was seen as a time when the boundary between this world and the otherworld grew thin, making contact with spirits and fairies more likely.",
+      "sources": [
+        {
+          "label": "Wikipedia, \"Samhain\"",
+          "url": "https://en.wikipedia.org/wiki/Samhain"
+        }
+      ],
       "unlockedBy": "The Curse of the Hollow Lantern"
     },
     {
@@ -24,7 +32,16 @@
       "title": "Guising",
       "history": "In Scotland and Ireland, children went from house to house in disguise at Halloween, offering a song, poem or joke in return for food or coins. It is one of the customs behind modern trick-or-treating.",
       "legend": "One traditional explanation for the disguises is that a borrowed face kept you from being recognised by the spirits abroad that night.",
-      "sources": [{ "label": "Encyclopaedia Britannica, \"Halloween\"", "url": "https://www.britannica.com/topic/Halloween" }],
+      "sources": [
+        {
+          "label": "Wikipedia, \"Trick-or-treating\"",
+          "url": "https://en.wikipedia.org/wiki/Trick-or-treating"
+        },
+        {
+          "label": "Wikipedia, \"Halloween\"",
+          "url": "https://en.wikipedia.org/wiki/Halloween"
+        }
+      ],
       "unlockedBy": "The Masquerade Guest"
     },
     {
@@ -32,15 +49,25 @@
       "title": "All Hallows' Eve",
       "history": "The name Halloween comes from All Hallows' Eve, the evening before All Saints' Day (All Hallows) on 1 November in the Christian calendar.",
       "legend": null,
-      "sources": [{ "label": "Encyclopaedia Britannica, \"Halloween\"", "url": "https://www.britannica.com/topic/Halloween" }],
+      "sources": [
+        {
+          "label": "Wikipedia, \"Halloween\"",
+          "url": "https://en.wikipedia.org/wiki/Halloween"
+        }
+      ],
       "unlockedBy": null
     },
     {
       "id": "f-souling",
       "title": "Souling and soul cakes",
-      "history": "In parts of Britain, people went 'souling' around All Souls' Day, asking for small cakes and offering prayers for the dead in return.",
+      "history": "In England and Wales, people (often children) went 'souling' door to door around Allhallowtide, at Halloween, All Saints' Day or All Souls' Day, asking for soul cakes and offering to pray for the dead in return. Soul cakes were small round cakes made with sweet spices.",
       "legend": null,
-      "sources": [{ "label": "Encyclopaedia Britannica, \"Halloween\"", "url": "https://www.britannica.com/topic/Halloween" }],
+      "sources": [
+        {
+          "label": "Wikipedia, \"Soul cake\"",
+          "url": "https://en.wikipedia.org/wiki/Soul_cake"
+        }
+      ],
       "unlockedBy": null
     }
   ]

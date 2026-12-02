@@ -19,7 +19,7 @@ import { hostStore, joinUrl } from "./credentials.ts";
 import { BUILT_INS } from "./story.ts";
 import { useHostSession } from "./useHostSession.ts";
 import { useSpiritPresence } from "./useSpiritPresence.ts";
-import { useSpokenLine } from "./useSpokenLine.ts";
+import { spokenLine } from "./useSpokenLine.ts";
 import { useVesselSession } from "./useVesselSession.ts";
 
 const STORY = BUILT_INS["hollow-lantern"]!;
@@ -37,7 +37,7 @@ export function LivePossessionStage({ onUnavailable }: { onUnavailable: () => vo
   const phone = hv?.vessels.find((v) => v.vesselId !== laptopId && !v.virtual) ?? null;
   const portrait = useSpiritPresence(laptopId, hv?.spirit ?? null, host.link.onEvent);
   const phoneMirror = useSpiritPresence(phone?.vesselId ?? null, hv?.spirit ?? null, host.link.onEvent);
-  const line = useSpokenLine(STORY, hv?.spirit ?? null, intensity, laptopId ?? undefined, host.link.onEvent);
+  const line = spokenLine(hv, STORY, intensity, laptopId ?? undefined);
 
   // Choreography the host performs through ordinary admin commands (all validated by the server).
   useEffect(() => {

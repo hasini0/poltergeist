@@ -5,39 +5,144 @@
   "startSceneId": "s-ballroom",
   "startNodeId": "m-arrive",
   "scenes": [
-    { "id": "s-ballroom", "compatibleRoles": ["radio", "portrait", "detector"] },
-    { "id": "s-unmasking", "compatibleRoles": ["detector", "portrait", "radio"] },
-    { "id": "s-dawn", "compatibleRoles": ["portrait", "radio", "detector"] }
+    {
+      "id": "s-ballroom",
+      "compatibleRoles": [
+        "radio",
+        "portrait",
+        "detector"
+      ]
+    },
+    {
+      "id": "s-unmasking",
+      "compatibleRoles": [
+        "detector",
+        "portrait",
+        "radio"
+      ]
+    },
+    {
+      "id": "s-doorstep",
+      "compatibleRoles": [
+        "radio",
+        "detector",
+        "portrait"
+      ]
+    },
+    {
+      "id": "s-dawn",
+      "compatibleRoles": [
+        "portrait",
+        "radio",
+        "detector"
+      ]
+    }
   ],
   "nodes": [
     {
       "id": "m-arrive",
       "sceneId": "s-ballroom",
-      "onEnter": [{ "type": "say", "dialogueId": "dm-welcome" }],
+      "onEnter": [
+        {
+          "type": "say",
+          "dialogueId": "dm-welcome"
+        }
+      ],
       "activePuzzleIds": [],
       "edges": [
-        { "trigger": { "type": "interaction", "kind": "tuned", "role": "radio" }, "targetNodeId": "m-dance" },
-        { "trigger": { "type": "interaction", "kind": "knock", "role": "portrait" }, "targetNodeId": "m-dance" }
+        {
+          "trigger": {
+            "type": "interaction",
+            "kind": "tuned",
+            "role": "radio"
+          },
+          "targetNodeId": "m-dance"
+        },
+        {
+          "trigger": {
+            "type": "interaction",
+            "kind": "knock",
+            "role": "portrait"
+          },
+          "targetNodeId": "m-dance"
+        }
       ]
     },
     {
       "id": "m-dance",
       "sceneId": "s-unmasking",
       "onEnter": [
-        { "type": "migrateToRole", "role": "detector" },
-        { "type": "unlockClue", "clueId": "cm-masks" },
-        { "type": "say", "dialogueId": "dm-dance" }
+        {
+          "type": "migrateToRole",
+          "role": "detector"
+        },
+        {
+          "type": "unlockClue",
+          "clueId": "cm-masks"
+        },
+        {
+          "type": "say",
+          "dialogueId": "dm-dance"
+        }
       ],
-      "activePuzzleIds": ["pm-disguise"],
-      "edges": [{ "trigger": { "type": "puzzleSolved", "puzzleId": "pm-disguise" }, "targetNodeId": "m-dawn" }]
+      "activePuzzleIds": [
+        "pm-disguise"
+      ],
+      "edges": [
+        {
+          "trigger": {
+            "type": "puzzleSolved",
+            "puzzleId": "pm-disguise"
+          },
+          "targetNodeId": "m-souls"
+        }
+      ]
+    },
+    {
+      "id": "m-souls",
+      "sceneId": "s-doorstep",
+      "onEnter": [
+        {
+          "type": "migrateToRole",
+          "role": "radio"
+        },
+        {
+          "type": "unlockClue",
+          "clueId": "cm-door"
+        },
+        {
+          "type": "say",
+          "dialogueId": "dm-souls"
+        }
+      ],
+      "activePuzzleIds": [
+        "pm-souling"
+      ],
+      "edges": [
+        {
+          "trigger": {
+            "type": "puzzleSolved",
+            "puzzleId": "pm-souling"
+          },
+          "targetNodeId": "m-dawn"
+        }
+      ]
     },
     {
       "id": "m-dawn",
       "sceneId": "s-dawn",
       "onEnter": [
-        { "type": "migrateToRole", "role": "portrait" },
-        { "type": "say", "dialogueId": "dm-dawn" },
-        { "type": "endExperience" }
+        {
+          "type": "migrateToRole",
+          "role": "portrait"
+        },
+        {
+          "type": "say",
+          "dialogueId": "dm-dawn"
+        },
+        {
+          "type": "endExperience"
+        }
       ],
       "activePuzzleIds": [],
       "edges": []
@@ -46,41 +151,399 @@
   "puzzles": [
     {
       "id": "pm-disguise",
-      "acceptedAnswers": ["costume", "a costume", "mask", "a mask", "disguise", "a disguise"],
+      "prompt": "Why do the living hide their faces tonight? Name what they wear.",
+      "acceptedAnswers": [
+        "costume",
+        "a costume",
+        "costumes",
+        "mask",
+        "a mask",
+        "masks",
+        "disguise",
+        "a disguise",
+        "disguises"
+      ],
       "onSolve": [
-        { "type": "unlockFolklore", "folkloreId": "f-guising" },
-        { "type": "adjustTrust", "delta": 20 },
-        { "type": "setMood", "mood": "friendly" }
+        {
+          "type": "unlockFolklore",
+          "folkloreId": "f-guising"
+        },
+        {
+          "type": "adjustTrust",
+          "delta": 15
+        },
+        {
+          "type": "setMood",
+          "mood": "curious"
+        }
+      ]
+    },
+    {
+      "id": "pm-souling",
+      "prompt": "What did soulers ask for at the door in return for their prayers?",
+      "acceptedAnswers": [
+        "soul cake",
+        "soul cakes",
+        "a soul cake",
+        "cake",
+        "cakes",
+        "soulcake",
+        "soulcakes"
+      ],
+      "onSolve": [
+        {
+          "type": "unlockFolklore",
+          "folkloreId": "f-souling"
+        },
+        {
+          "type": "adjustTrust",
+          "delta": 20
+        },
+        {
+          "type": "setMood",
+          "mood": "friendly"
+        }
       ]
     }
   ],
   "clues": [
-    { "id": "cm-masks", "essential": true, "title": "The guest list", "body": "On this one night, the living borrow a face so the dead will not know them. What do they wear?" }
+    {
+      "id": "cm-masks",
+      "essential": true,
+      "title": "The guest list",
+      "body": "On this one night, the living borrow a face so the dead will not know them. What do they wear?"
+    },
+    {
+      "id": "cm-door",
+      "essential": true,
+      "title": "A song at the door",
+      "body": "Long ago, on All Souls' night, people went door to door singing for the dead, and were given small spiced cakes named for the souls they prayed for."
+    }
   ],
   "dialogues": [
     {
       "id": "dm-welcome",
+      "essential": true,
       "variants": [
-        { "id": "dm-welcome-h", "mood": "suspicious", "intensity": "haunted", "text": "Every guest tonight wears a mask. Every guest but me. Knock, or tune in, if you dare to dance." },
-        { "id": "dm-welcome-f", "mood": "suspicious", "intensity": "friendly", "text": "Welcome to the ball! Everyone's in costume except me. Knock or tune in to join the dance." }
+        {
+          "id": "dm-welcome-h",
+          "mood": "suspicious",
+          "intensity": "haunted",
+          "text": "Every guest tonight wears a mask. Every guest but me. Knock on the portrait, or tune the radio, if you dare to dance."
+        },
+        {
+          "id": "dm-welcome-f",
+          "mood": "suspicious",
+          "intensity": "friendly",
+          "text": "Welcome to the ball! Everyone's in costume except me. Knock on the portrait or tune the radio to join the dance."
+        },
+        {
+          "id": "dm-welcome-curious-h",
+          "mood": "curious",
+          "intensity": "haunted",
+          "text": "Every guest tonight wears a mask. Every guest but me. Knock on the portrait, or tune the radio, if you dare to dance."
+        },
+        {
+          "id": "dm-welcome-friendly-h",
+          "mood": "friendly",
+          "intensity": "haunted",
+          "text": "Every guest tonight wears a mask. Every guest but me. Knock on the portrait, or tune the radio, if you dare to dance."
+        },
+        {
+          "id": "dm-welcome-angry-h",
+          "mood": "angry",
+          "intensity": "haunted",
+          "text": "Every guest tonight wears a mask. Every guest but me. Knock on the portrait, or tune the radio, if you dare to dance."
+        },
+        {
+          "id": "dm-welcome-frightened-h",
+          "mood": "frightened",
+          "intensity": "haunted",
+          "text": "Every guest tonight wears a mask. Every guest but me. Knock on the portrait, or tune the radio, if you dare to dance."
+        },
+        {
+          "id": "dm-welcome-released-h",
+          "mood": "released",
+          "intensity": "haunted",
+          "text": "Every guest tonight wears a mask. Every guest but me. Knock on the portrait, or tune the radio, if you dare to dance."
+        },
+        {
+          "id": "dm-welcome-curious-f",
+          "mood": "curious",
+          "intensity": "friendly",
+          "text": "Welcome to the ball! Everyone's in costume except me. Knock on the portrait or tune the radio to join the dance."
+        },
+        {
+          "id": "dm-welcome-friendly-f",
+          "mood": "friendly",
+          "intensity": "friendly",
+          "text": "Welcome to the ball! Everyone's in costume except me. Knock on the portrait or tune the radio to join the dance."
+        },
+        {
+          "id": "dm-welcome-angry-f",
+          "mood": "angry",
+          "intensity": "friendly",
+          "text": "Welcome to the ball! Everyone's in costume except me. Knock on the portrait or tune the radio to join the dance."
+        },
+        {
+          "id": "dm-welcome-frightened-f",
+          "mood": "frightened",
+          "intensity": "friendly",
+          "text": "Welcome to the ball! Everyone's in costume except me. Knock on the portrait or tune the radio to join the dance."
+        },
+        {
+          "id": "dm-welcome-released-f",
+          "mood": "released",
+          "intensity": "friendly",
+          "text": "Welcome to the ball! Everyone's in costume except me. Knock on the portrait or tune the radio to join the dance."
+        }
       ]
     },
     {
       "id": "dm-dance",
+      "essential": true,
       "variants": [
-        { "id": "dm-dance-h", "mood": "suspicious", "intensity": "haunted", "text": "I have slipped into your little instrument. Tell me why the living hide their faces tonight." },
-        { "id": "dm-dance-f", "mood": "suspicious", "intensity": "friendly", "text": "Whee, I'm in your phone now! Tell me: why does everyone dress up tonight?" },
-        { "id": "dm-dance-hc", "mood": "curious", "intensity": "haunted", "text": "I have slipped into your little instrument. Tell me why the living hide their faces tonight." },
-        { "id": "dm-dance-fc", "mood": "curious", "intensity": "friendly", "text": "Whee, I'm in your phone now! Tell me: why does everyone dress up tonight?" }
+        {
+          "id": "dm-dance-h",
+          "mood": "suspicious",
+          "intensity": "haunted",
+          "text": "I have slipped into your little instrument. Tell me why the living hide their faces tonight."
+        },
+        {
+          "id": "dm-dance-f",
+          "mood": "suspicious",
+          "intensity": "friendly",
+          "text": "Whee, I'm in your phone now! Tell me: why does everyone dress up tonight?"
+        },
+        {
+          "id": "dm-dance-curious-h",
+          "mood": "curious",
+          "intensity": "haunted",
+          "text": "I have slipped into your little instrument. Tell me why the living hide their faces tonight."
+        },
+        {
+          "id": "dm-dance-friendly-h",
+          "mood": "friendly",
+          "intensity": "haunted",
+          "text": "I have slipped into your little instrument. Tell me why the living hide their faces tonight."
+        },
+        {
+          "id": "dm-dance-angry-h",
+          "mood": "angry",
+          "intensity": "haunted",
+          "text": "I have slipped into your little instrument. Tell me why the living hide their faces tonight."
+        },
+        {
+          "id": "dm-dance-frightened-h",
+          "mood": "frightened",
+          "intensity": "haunted",
+          "text": "I have slipped into your little instrument. Tell me why the living hide their faces tonight."
+        },
+        {
+          "id": "dm-dance-released-h",
+          "mood": "released",
+          "intensity": "haunted",
+          "text": "I have slipped into your little instrument. Tell me why the living hide their faces tonight."
+        },
+        {
+          "id": "dm-dance-curious-f",
+          "mood": "curious",
+          "intensity": "friendly",
+          "text": "Whee, I'm in your phone now! Tell me: why does everyone dress up tonight?"
+        },
+        {
+          "id": "dm-dance-friendly-f",
+          "mood": "friendly",
+          "intensity": "friendly",
+          "text": "Whee, I'm in your phone now! Tell me: why does everyone dress up tonight?"
+        },
+        {
+          "id": "dm-dance-angry-f",
+          "mood": "angry",
+          "intensity": "friendly",
+          "text": "Whee, I'm in your phone now! Tell me: why does everyone dress up tonight?"
+        },
+        {
+          "id": "dm-dance-frightened-f",
+          "mood": "frightened",
+          "intensity": "friendly",
+          "text": "Whee, I'm in your phone now! Tell me: why does everyone dress up tonight?"
+        },
+        {
+          "id": "dm-dance-released-f",
+          "mood": "released",
+          "intensity": "friendly",
+          "text": "Whee, I'm in your phone now! Tell me: why does everyone dress up tonight?"
+        }
+      ]
+    },
+    {
+      "id": "dm-souls",
+      "essential": true,
+      "variants": [
+        {
+          "id": "dm-souls-h",
+          "mood": "curious",
+          "intensity": "haunted",
+          "text": "Clever. Now listen to the radio. Someone is singing at a door that no longer exists. What did they ask for?"
+        },
+        {
+          "id": "dm-souls-f",
+          "mood": "curious",
+          "intensity": "friendly",
+          "text": "You're good at this! I'm in the radio now. Read the song at the door: what treat did the singers get?"
+        },
+        {
+          "id": "dm-souls-friendly-h",
+          "mood": "friendly",
+          "intensity": "haunted",
+          "text": "Clever. Now listen to the radio. Someone is singing at a door that no longer exists. What did they ask for?"
+        },
+        {
+          "id": "dm-souls-suspicious-h",
+          "mood": "suspicious",
+          "intensity": "haunted",
+          "text": "Clever. Now listen to the radio. Someone is singing at a door that no longer exists. What did they ask for?"
+        },
+        {
+          "id": "dm-souls-angry-h",
+          "mood": "angry",
+          "intensity": "haunted",
+          "text": "Clever. Now listen to the radio. Someone is singing at a door that no longer exists. What did they ask for?"
+        },
+        {
+          "id": "dm-souls-frightened-h",
+          "mood": "frightened",
+          "intensity": "haunted",
+          "text": "Clever. Now listen to the radio. Someone is singing at a door that no longer exists. What did they ask for?"
+        },
+        {
+          "id": "dm-souls-released-h",
+          "mood": "released",
+          "intensity": "haunted",
+          "text": "Clever. Now listen to the radio. Someone is singing at a door that no longer exists. What did they ask for?"
+        },
+        {
+          "id": "dm-souls-friendly-f",
+          "mood": "friendly",
+          "intensity": "friendly",
+          "text": "You're good at this! I'm in the radio now. Read the song at the door: what treat did the singers get?"
+        },
+        {
+          "id": "dm-souls-suspicious-f",
+          "mood": "suspicious",
+          "intensity": "friendly",
+          "text": "You're good at this! I'm in the radio now. Read the song at the door: what treat did the singers get?"
+        },
+        {
+          "id": "dm-souls-angry-f",
+          "mood": "angry",
+          "intensity": "friendly",
+          "text": "You're good at this! I'm in the radio now. Read the song at the door: what treat did the singers get?"
+        },
+        {
+          "id": "dm-souls-frightened-f",
+          "mood": "frightened",
+          "intensity": "friendly",
+          "text": "You're good at this! I'm in the radio now. Read the song at the door: what treat did the singers get?"
+        },
+        {
+          "id": "dm-souls-released-f",
+          "mood": "released",
+          "intensity": "friendly",
+          "text": "You're good at this! I'm in the radio now. Read the song at the door: what treat did the singers get?"
+        }
       ]
     },
     {
       "id": "dm-dawn",
+      "essential": true,
       "variants": [
-        { "id": "dm-dawn-h", "mood": "friendly", "intensity": "haunted", "text": "A costume. Clever. The sun is rising and I must leave the ball. Keep your mask close next year." },
-        { "id": "dm-dawn-f", "mood": "friendly", "intensity": "friendly", "text": "A costume, of course! What a wonderful night. See you next Halloween!" }
+        {
+          "id": "dm-dawn-h",
+          "mood": "friendly",
+          "intensity": "haunted",
+          "text": "Masks and cakes for the dead. You know our old customs. The sun is rising and I must leave the ball. Keep your mask close next year."
+        },
+        {
+          "id": "dm-dawn-f",
+          "mood": "friendly",
+          "intensity": "friendly",
+          "text": "Costumes and soul cakes! You know your Halloween. What a wonderful night. See you next year!"
+        },
+        {
+          "id": "dm-dawn-curious-h",
+          "mood": "curious",
+          "intensity": "haunted",
+          "text": "Masks and cakes for the dead. You know our old customs. The sun is rising and I must leave the ball. Keep your mask close next year."
+        },
+        {
+          "id": "dm-dawn-suspicious-h",
+          "mood": "suspicious",
+          "intensity": "haunted",
+          "text": "Masks and cakes for the dead. You know our old customs. The sun is rising and I must leave the ball. Keep your mask close next year."
+        },
+        {
+          "id": "dm-dawn-angry-h",
+          "mood": "angry",
+          "intensity": "haunted",
+          "text": "Masks and cakes for the dead. You know our old customs. The sun is rising and I must leave the ball. Keep your mask close next year."
+        },
+        {
+          "id": "dm-dawn-frightened-h",
+          "mood": "frightened",
+          "intensity": "haunted",
+          "text": "Masks and cakes for the dead. You know our old customs. The sun is rising and I must leave the ball. Keep your mask close next year."
+        },
+        {
+          "id": "dm-dawn-released-h",
+          "mood": "released",
+          "intensity": "haunted",
+          "text": "Masks and cakes for the dead. You know our old customs. The sun is rising and I must leave the ball. Keep your mask close next year."
+        },
+        {
+          "id": "dm-dawn-curious-f",
+          "mood": "curious",
+          "intensity": "friendly",
+          "text": "Costumes and soul cakes! You know your Halloween. What a wonderful night. See you next year!"
+        },
+        {
+          "id": "dm-dawn-suspicious-f",
+          "mood": "suspicious",
+          "intensity": "friendly",
+          "text": "Costumes and soul cakes! You know your Halloween. What a wonderful night. See you next year!"
+        },
+        {
+          "id": "dm-dawn-angry-f",
+          "mood": "angry",
+          "intensity": "friendly",
+          "text": "Costumes and soul cakes! You know your Halloween. What a wonderful night. See you next year!"
+        },
+        {
+          "id": "dm-dawn-frightened-f",
+          "mood": "frightened",
+          "intensity": "friendly",
+          "text": "Costumes and soul cakes! You know your Halloween. What a wonderful night. See you next year!"
+        },
+        {
+          "id": "dm-dawn-released-f",
+          "mood": "released",
+          "intensity": "friendly",
+          "text": "Costumes and soul cakes! You know your Halloween. What a wonderful night. See you next year!"
+        }
       ]
     }
   ],
-  "folklore": [{ "id": "f-guising", "title": "Guising", "source": "Encyclopaedia Britannica, \"Halloween\"" }]
+  "folklore": [
+    {
+      "id": "f-guising",
+      "title": "Guising",
+      "source": "Wikipedia, \"Trick-or-treating\""
+    },
+    {
+      "id": "f-souling",
+      "title": "Souling and soul cakes",
+      "source": "Wikipedia, \"Soul cake\""
+    }
+  ]
 }

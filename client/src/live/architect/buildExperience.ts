@@ -35,7 +35,28 @@ export interface BuildResult {
 }
 
 type Line = { haunted: string; friendly: string };
-type PuzzleTemplate = (typeof library.puzzles)[number];
+
+/** Shape of content/templates/library.json puzzles (Claude's content format, not an engine contract). */
+interface PuzzleTemplate {
+  id: string;
+  name: string;
+  role: Role;
+  kind: "answer" | "interaction";
+  blurb: string;
+  prompt: string;
+  inputLabel?: string;
+  answers?: string[];
+  /** Answer is the spirit's own name (personal to each haunting). */
+  answersFromSpiritName?: boolean;
+  interaction?: string;
+  clue: { title: string; body: string };
+  hint?: string;
+  line: Line;
+  folkloreId?: string;
+  radioBand?: { frequency: number; message: string };
+  ritual?: { knocks: number };
+}
+const PUZZLE_LIBRARY = library.puzzles as PuzzleTemplate[];
 
 export const LIBRARY = library;
 
@@ -48,7 +69,7 @@ export function buildExperience(d: ArchitectDraft, uniqueSuffix: string): BuildR
   if (roles.length === 0) notes.push("Choose at least one vessel.");
 
   const picked = d.puzzles
-    .map((id) => library.puzzles.find((p) => p.id === id))
+    .map((id) => PUZZLE_LIBRARY.find((p) => p.id === id))
     .filter((p): p is PuzzleTemplate => !!p)
     .filter((p) => {
       const ok = roles.includes(p.role as Role);
@@ -62,8 +83,10 @@ export function buildExperience(d: ArchitectDraft, uniqueSuffix: string): BuildR
   const dialogues: Experience["dialogues"] = [];
   const say = (id: string, line: Line) => {
     // One variant per mood x intensity, so selection never misses (integration request #6).
+    // Every builder line carries an instruction or the ending, so all are essential text.
     dialogues.push({
       id,
+      essential: true,
       variants: MOODS.flatMap((mood) => [
         { id: `${id}-${mood}-h`, mood, intensity: "haunted" as const, text: fill(line.haunted) },
         { id: `${id}-${mood}-f`, mood, intensity: "friendly" as const, text: fill(line.friendly) },
@@ -104,7 +127,8 @@ export function buildExperience(d: ArchitectDraft, uniqueSuffix: string): BuildR
     const clueId = `c-${i + 1}`;
     scenes.push({ id: sceneId, compatibleRoles: compat(role) });
     const hint = d.difficulty === "Gentle" && p.hint ? ` (${p.hint})` : "";
-    clues.push({ id: clueId, essential: true, title: p.clue.title, body: `${p.clue.body}${hint}` });
+    clues.push({ id: clueId, essential: true, title: p.clue.title, body: fill(`${p.clue.body}${hint}`) });
+    if (p.radioBand) meta.radioBands.push({ frequency: p.radioBand.frequency, interaction: p.interaction ?? "tuned", message: fill(p.radioBand.message) });
 
     const onEnter: Experience["nodes"][number]["onEnter"] = [];
     if (!hasPortrait && i === 0) onEnter.push(intro);
@@ -118,12 +142,12 @@ export function buildExperience(d: ArchitectDraft, uniqueSuffix: string): BuildR
         onSolve.push({ type: "unlockFolklore", folkloreId: p.folkloreId });
         folkloreIds.add(p.folkloreId);
       }
-      puzzles.push({ id: puzzleId, acceptedAnswers: p.answers ?? [], onSolve });
-      meta.puzzles[puzzleId] = { role, prompt: p.prompt, inputLabel: p.inputLabel ?? "Your answer" };
+      const answers = p.answersFromSpiritName ? [spirit.toLowerCase(), spirit.split(/\s+/)[0]!.toLowerCase()] : (p.answers ?? []);
+      puzzles.push({ id: puzzleId, prompt: fill(p.prompt), acceptedAnswers: [...new Set(answers)], onSolve });
+      meta.puzzles[puzzleId] = { role, prompt: fill(p.prompt), inputLabel: p.inputLabel ?? "Your answer" };
       nodes.push({ id: nodeId, sceneId, onEnter, activePuzzleIds: [puzzleId], edges: [{ trigger: { type: "puzzleSolved", puzzleId }, targetNodeId: next }] });
     } else {
       const kind = p.interaction ?? "touch";
-      if (p.radioBand) meta.radioBands.push({ frequency: p.radioBand.frequency, interaction: kind, message: p.radioBand.message });
       if (p.ritual) meta.ritual = { role: "portrait", knocks: p.ritual.knocks, interaction: kind };
       nodes.push({ id: nodeId, sceneId, onEnter, activePuzzleIds: [], edges: [{ trigger: { type: "interaction", kind, role }, targetNodeId: next }] });
     }
@@ -157,7 +181,7 @@ export function buildExperience(d: ArchitectDraft, uniqueSuffix: string): BuildR
     dialogues,
     folklore: folklore.entries
       .filter((f) => folkloreIds.has(f.id))
-      .map((f) => ({ id: f.id, title: f.title, source: f.sources[0]?.label ?? "Encyclopaedia Britannica" })),
+      .map((f) => ({ id: f.id, title: f.title, source: f.sources[0]?.label ?? "Wikipedia, \"Halloween\"" })),
   };
   return { experience, meta, notes };
 }

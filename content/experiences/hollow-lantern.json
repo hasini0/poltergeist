@@ -5,69 +5,190 @@
   "startSceneId": "s-awakening",
   "startNodeId": "n-awaken",
   "scenes": [
-    { "id": "s-awakening", "compatibleRoles": ["portrait", "detector", "radio"] },
-    { "id": "s-possession", "compatibleRoles": ["detector", "radio", "portrait"] },
-    { "id": "s-memory", "compatibleRoles": ["radio", "detector", "portrait"] },
-    { "id": "s-ritual", "compatibleRoles": ["portrait", "radio", "detector"] }
+    {
+      "id": "s-awakening",
+      "compatibleRoles": [
+        "portrait",
+        "detector",
+        "radio"
+      ]
+    },
+    {
+      "id": "s-possession",
+      "compatibleRoles": [
+        "detector",
+        "radio",
+        "portrait"
+      ]
+    },
+    {
+      "id": "s-memory",
+      "compatibleRoles": [
+        "radio",
+        "detector",
+        "portrait"
+      ]
+    },
+    {
+      "id": "s-ritual",
+      "compatibleRoles": [
+        "portrait",
+        "radio",
+        "detector"
+      ]
+    }
   ],
   "nodes": [
     {
       "id": "n-awaken",
       "sceneId": "s-awakening",
-      "onEnter": [{ "type": "say", "dialogueId": "d-awaken" }],
+      "onEnter": [
+        {
+          "type": "say",
+          "dialogueId": "d-awaken"
+        }
+      ],
       "activePuzzleIds": [],
-      "edges": [{ "trigger": { "type": "interaction", "kind": "knock", "role": "portrait" }, "targetNodeId": "n-possess" }]
+      "edges": [
+        {
+          "trigger": {
+            "type": "interaction",
+            "kind": "knock",
+            "role": "portrait"
+          },
+          "targetNodeId": "n-possess"
+        }
+      ]
     },
     {
       "id": "n-possess",
       "sceneId": "s-possession",
       "onEnter": [
-        { "type": "migrateToRole", "role": "detector" },
-        { "type": "say", "dialogueId": "d-escape" },
-        { "type": "unlockClue", "clueId": "c-riddle" }
+        {
+          "type": "migrateToRole",
+          "role": "detector"
+        },
+        {
+          "type": "say",
+          "dialogueId": "d-escape"
+        },
+        {
+          "type": "unlockClue",
+          "clueId": "c-riddle"
+        }
       ],
-      "activePuzzleIds": ["p-lantern"],
-      "edges": [{ "trigger": { "type": "puzzleSolved", "puzzleId": "p-lantern" }, "targetNodeId": "n-memory" }]
+      "activePuzzleIds": [
+        "p-lantern"
+      ],
+      "edges": [
+        {
+          "trigger": {
+            "type": "puzzleSolved",
+            "puzzleId": "p-lantern"
+          },
+          "targetNodeId": "n-memory"
+        }
+      ]
     },
     {
       "id": "n-memory",
       "sceneId": "s-memory",
       "onEnter": [
-        { "type": "migrateToRole", "role": "radio" },
-        { "type": "say", "dialogueId": "d-radio" },
-        { "type": "unlockClue", "clueId": "c-frequency" }
+        {
+          "type": "migrateToRole",
+          "role": "radio"
+        },
+        {
+          "type": "say",
+          "dialogueId": "d-radio"
+        },
+        {
+          "type": "unlockClue",
+          "clueId": "c-frequency"
+        }
       ],
       "activePuzzleIds": [],
-      "edges": [{ "trigger": { "type": "interaction", "kind": "tuned", "role": "radio" }, "targetNodeId": "n-heard" }]
+      "edges": [
+        {
+          "trigger": {
+            "type": "interaction",
+            "kind": "tuned",
+            "role": "radio"
+          },
+          "targetNodeId": "n-heard"
+        }
+      ]
     },
     {
       "id": "n-heard",
       "sceneId": "s-memory",
       "onEnter": [
-        { "type": "unlockClue", "clueId": "c-transmission" },
-        { "type": "say", "dialogueId": "d-heard" }
+        {
+          "type": "unlockClue",
+          "clueId": "c-transmission"
+        },
+        {
+          "type": "say",
+          "dialogueId": "d-heard"
+        }
       ],
-      "activePuzzleIds": ["p-name"],
-      "edges": [{ "trigger": { "type": "puzzleSolved", "puzzleId": "p-name" }, "targetNodeId": "n-ritual" }]
+      "activePuzzleIds": [
+        "p-name"
+      ],
+      "edges": [
+        {
+          "trigger": {
+            "type": "puzzleSolved",
+            "puzzleId": "p-name"
+          },
+          "targetNodeId": "n-ritual"
+        }
+      ]
     },
     {
       "id": "n-ritual",
       "sceneId": "s-ritual",
       "onEnter": [
-        { "type": "migrateToRole", "role": "portrait" },
-        { "type": "say", "dialogueId": "d-ritual" },
-        { "type": "unlockClue", "clueId": "c-ritual" }
+        {
+          "type": "migrateToRole",
+          "role": "portrait"
+        },
+        {
+          "type": "say",
+          "dialogueId": "d-ritual"
+        },
+        {
+          "type": "unlockClue",
+          "clueId": "c-ritual"
+        }
       ],
       "activePuzzleIds": [],
-      "edges": [{ "trigger": { "type": "interaction", "kind": "ritual", "role": "portrait" }, "targetNodeId": "n-release" }]
+      "edges": [
+        {
+          "trigger": {
+            "type": "interaction",
+            "kind": "ritual",
+            "role": "portrait"
+          },
+          "targetNodeId": "n-release"
+        }
+      ]
     },
     {
       "id": "n-release",
       "sceneId": "s-ritual",
       "onEnter": [
-        { "type": "say", "dialogueId": "d-release" },
-        { "type": "unlockFolklore", "folkloreId": "f-samhain" },
-        { "type": "endExperience" }
+        {
+          "type": "say",
+          "dialogueId": "d-release"
+        },
+        {
+          "type": "unlockFolklore",
+          "folkloreId": "f-samhain"
+        },
+        {
+          "type": "endExperience"
+        }
       ],
       "activePuzzleIds": [],
       "edges": []
@@ -76,97 +197,718 @@
   "puzzles": [
     {
       "id": "p-lantern",
-      "acceptedAnswers": ["jack-o'-lantern", "jack o lantern", "jack-o-lantern", "jack o' lantern", "jackolantern", "a jack-o'-lantern", "a jack o lantern", "lantern"],
+      "prompt": "Answer the lantern's riddle shown in your clues.",
+      "acceptedAnswers": [
+        "jack-o'-lantern",
+        "jack o lantern",
+        "jack-o-lantern",
+        "jack o' lantern",
+        "jackolantern",
+        "a jack-o'-lantern",
+        "a jack o lantern",
+        "lantern"
+      ],
       "onSolve": [
-        { "type": "unlockFolklore", "folkloreId": "f-jack-o-lantern" },
-        { "type": "adjustTrust", "delta": 10 },
-        { "type": "say", "dialogueId": "d-solved-lantern" }
+        {
+          "type": "unlockFolklore",
+          "folkloreId": "f-jack-o-lantern"
+        },
+        {
+          "type": "adjustTrust",
+          "delta": 10
+        },
+        {
+          "type": "say",
+          "dialogueId": "d-solved-lantern"
+        }
       ]
     },
     {
       "id": "p-name",
-      "acceptedAnswers": ["eleanor", "eleanor hollow", "nell"],
+      "prompt": "Who is speaking through the static? Say her name.",
+      "acceptedAnswers": [
+        "eleanor",
+        "eleanor hollow",
+        "nell"
+      ],
       "onSolve": [
-        { "type": "adjustTrust", "delta": 15 },
-        { "type": "setMood", "mood": "friendly" },
-        { "type": "say", "dialogueId": "d-solved-name" }
+        {
+          "type": "adjustTrust",
+          "delta": 15
+        },
+        {
+          "type": "setMood",
+          "mood": "friendly"
+        },
+        {
+          "type": "say",
+          "dialogueId": "d-solved-name"
+        }
       ]
     }
   ],
   "clues": [
-    { "id": "c-riddle", "essential": true, "title": "The lantern's riddle", "body": "Carved with a face, lit from within, I keep wandering souls from coming in. What am I?" },
-    { "id": "c-frequency", "essential": true, "title": "A voice on the dial", "body": "She still drifts on the radio, somewhere near 93 on the dial." },
-    { "id": "c-transmission", "essential": true, "title": "The broken transmission", "body": "…this is Eleanor… Eleanor Hollow… say my name and I can rest…" },
-    { "id": "c-ritual", "essential": true, "title": "The final ritual", "body": "Knock three times on the portrait while the lantern burns." }
+    {
+      "id": "c-riddle",
+      "essential": true,
+      "title": "The lantern's riddle",
+      "body": "Carved with a face, lit from within, I keep wandering souls from coming in. What am I?"
+    },
+    {
+      "id": "c-frequency",
+      "essential": true,
+      "title": "A voice on the dial",
+      "body": "She still drifts on the radio, somewhere near 93 on the dial."
+    },
+    {
+      "id": "c-transmission",
+      "essential": true,
+      "title": "The broken transmission",
+      "body": "…this is Eleanor… Eleanor Hollow… say my name and I can rest…"
+    },
+    {
+      "id": "c-ritual",
+      "essential": true,
+      "title": "The final ritual",
+      "body": "Knock three times on the portrait while the lantern burns."
+    }
   ],
   "dialogues": [
     {
       "id": "d-awaken",
+      "essential": true,
       "variants": [
-        { "id": "d-awaken-h", "mood": "curious", "intensity": "haunted", "text": "The lantern remembers what the dead forget. Knock, if you want me to wake." },
-        { "id": "d-awaken-f", "mood": "curious", "intensity": "friendly", "text": "Oh! Visitors. Knock on my frame and I'll wake up properly." }
+        {
+          "id": "d-awaken-h",
+          "mood": "curious",
+          "intensity": "haunted",
+          "text": "The lantern remembers what the dead forget. Knock, if you want me to wake."
+        },
+        {
+          "id": "d-awaken-f",
+          "mood": "curious",
+          "intensity": "friendly",
+          "text": "Oh! Visitors. Knock on my frame and I'll wake up properly."
+        },
+        {
+          "id": "d-awaken-friendly-h",
+          "mood": "friendly",
+          "intensity": "haunted",
+          "text": "The lantern remembers what the dead forget. Knock, if you want me to wake."
+        },
+        {
+          "id": "d-awaken-suspicious-h",
+          "mood": "suspicious",
+          "intensity": "haunted",
+          "text": "The lantern remembers what the dead forget. Knock, if you want me to wake."
+        },
+        {
+          "id": "d-awaken-angry-h",
+          "mood": "angry",
+          "intensity": "haunted",
+          "text": "The lantern remembers what the dead forget. Knock, if you want me to wake."
+        },
+        {
+          "id": "d-awaken-frightened-h",
+          "mood": "frightened",
+          "intensity": "haunted",
+          "text": "The lantern remembers what the dead forget. Knock, if you want me to wake."
+        },
+        {
+          "id": "d-awaken-released-h",
+          "mood": "released",
+          "intensity": "haunted",
+          "text": "The lantern remembers what the dead forget. Knock, if you want me to wake."
+        },
+        {
+          "id": "d-awaken-friendly-f",
+          "mood": "friendly",
+          "intensity": "friendly",
+          "text": "Oh! Visitors. Knock on my frame and I'll wake up properly."
+        },
+        {
+          "id": "d-awaken-suspicious-f",
+          "mood": "suspicious",
+          "intensity": "friendly",
+          "text": "Oh! Visitors. Knock on my frame and I'll wake up properly."
+        },
+        {
+          "id": "d-awaken-angry-f",
+          "mood": "angry",
+          "intensity": "friendly",
+          "text": "Oh! Visitors. Knock on my frame and I'll wake up properly."
+        },
+        {
+          "id": "d-awaken-frightened-f",
+          "mood": "frightened",
+          "intensity": "friendly",
+          "text": "Oh! Visitors. Knock on my frame and I'll wake up properly."
+        },
+        {
+          "id": "d-awaken-released-f",
+          "mood": "released",
+          "intensity": "friendly",
+          "text": "Oh! Visitors. Knock on my frame and I'll wake up properly."
+        }
       ]
     },
     {
       "id": "d-escape",
+      "essential": true,
       "variants": [
-        { "id": "d-escape-h", "mood": "curious", "intensity": "haunted", "text": "You shouldn't have let me out." },
-        { "id": "d-escape-f", "mood": "curious", "intensity": "friendly", "text": "Out at last! Thank you. Now, can you help me remember?" },
-        { "id": "d-escape-hs", "mood": "suspicious", "intensity": "haunted", "text": "You shouldn't have let me out. Not yet." },
-        { "id": "d-escape-fs", "mood": "suspicious", "intensity": "friendly", "text": "Out at last. I'm not sure about you yet, but let's try." }
+        {
+          "id": "d-escape-h",
+          "mood": "curious",
+          "intensity": "haunted",
+          "text": "You shouldn't have let me out."
+        },
+        {
+          "id": "d-escape-f",
+          "mood": "curious",
+          "intensity": "friendly",
+          "text": "Out at last! Thank you. Now, can you help me remember?"
+        },
+        {
+          "id": "d-escape-hs",
+          "mood": "suspicious",
+          "intensity": "haunted",
+          "text": "You shouldn't have let me out. Not yet."
+        },
+        {
+          "id": "d-escape-fs",
+          "mood": "suspicious",
+          "intensity": "friendly",
+          "text": "Out at last. I'm not sure about you yet, but let's try."
+        },
+        {
+          "id": "d-escape-friendly-h",
+          "mood": "friendly",
+          "intensity": "haunted",
+          "text": "You shouldn't have let me out."
+        },
+        {
+          "id": "d-escape-angry-h",
+          "mood": "angry",
+          "intensity": "haunted",
+          "text": "You shouldn't have let me out. Not yet."
+        },
+        {
+          "id": "d-escape-frightened-h",
+          "mood": "frightened",
+          "intensity": "haunted",
+          "text": "You shouldn't have let me out. Not yet."
+        },
+        {
+          "id": "d-escape-released-h",
+          "mood": "released",
+          "intensity": "haunted",
+          "text": "You shouldn't have let me out."
+        },
+        {
+          "id": "d-escape-friendly-f",
+          "mood": "friendly",
+          "intensity": "friendly",
+          "text": "Out at last! Thank you. Now, can you help me remember?"
+        },
+        {
+          "id": "d-escape-angry-f",
+          "mood": "angry",
+          "intensity": "friendly",
+          "text": "Out at last. I'm not sure about you yet, but let's try."
+        },
+        {
+          "id": "d-escape-frightened-f",
+          "mood": "frightened",
+          "intensity": "friendly",
+          "text": "Out at last. I'm not sure about you yet, but let's try."
+        },
+        {
+          "id": "d-escape-released-f",
+          "mood": "released",
+          "intensity": "friendly",
+          "text": "Out at last! Thank you. Now, can you help me remember?"
+        }
       ]
     },
     {
       "id": "d-solved-lantern",
+      "essential": false,
       "variants": [
-        { "id": "d-sl-h", "mood": "friendly", "intensity": "haunted", "text": "A jack-o'-lantern. Yes… a face of fire to keep the restless out. Or in." },
-        { "id": "d-sl-f", "mood": "friendly", "intensity": "friendly", "text": "A jack-o'-lantern! I used to carve them every autumn." },
-        { "id": "d-sl-hc", "mood": "curious", "intensity": "haunted", "text": "A jack-o'-lantern. Yes… a face of fire to keep the restless out. Or in." },
-        { "id": "d-sl-fc", "mood": "curious", "intensity": "friendly", "text": "A jack-o'-lantern! I used to carve them every autumn." }
+        {
+          "id": "d-sl-h",
+          "mood": "friendly",
+          "intensity": "haunted",
+          "text": "A jack-o'-lantern. Yes… a face of fire to keep the restless out. Or in."
+        },
+        {
+          "id": "d-sl-f",
+          "mood": "friendly",
+          "intensity": "friendly",
+          "text": "A jack-o'-lantern! I used to carve them every autumn."
+        },
+        {
+          "id": "d-sl-hc",
+          "mood": "curious",
+          "intensity": "haunted",
+          "text": "A jack-o'-lantern. Yes… a face of fire to keep the restless out. Or in."
+        },
+        {
+          "id": "d-sl-fc",
+          "mood": "curious",
+          "intensity": "friendly",
+          "text": "A jack-o'-lantern! I used to carve them every autumn."
+        },
+        {
+          "id": "d-solved-lantern-suspicious-h",
+          "mood": "suspicious",
+          "intensity": "haunted",
+          "text": "A jack-o'-lantern. Yes… a face of fire to keep the restless out. Or in."
+        },
+        {
+          "id": "d-solved-lantern-angry-h",
+          "mood": "angry",
+          "intensity": "haunted",
+          "text": "A jack-o'-lantern. Yes… a face of fire to keep the restless out. Or in."
+        },
+        {
+          "id": "d-solved-lantern-frightened-h",
+          "mood": "frightened",
+          "intensity": "haunted",
+          "text": "A jack-o'-lantern. Yes… a face of fire to keep the restless out. Or in."
+        },
+        {
+          "id": "d-solved-lantern-released-h",
+          "mood": "released",
+          "intensity": "haunted",
+          "text": "A jack-o'-lantern. Yes… a face of fire to keep the restless out. Or in."
+        },
+        {
+          "id": "d-solved-lantern-suspicious-f",
+          "mood": "suspicious",
+          "intensity": "friendly",
+          "text": "A jack-o'-lantern! I used to carve them every autumn."
+        },
+        {
+          "id": "d-solved-lantern-angry-f",
+          "mood": "angry",
+          "intensity": "friendly",
+          "text": "A jack-o'-lantern! I used to carve them every autumn."
+        },
+        {
+          "id": "d-solved-lantern-frightened-f",
+          "mood": "frightened",
+          "intensity": "friendly",
+          "text": "A jack-o'-lantern! I used to carve them every autumn."
+        },
+        {
+          "id": "d-solved-lantern-released-f",
+          "mood": "released",
+          "intensity": "friendly",
+          "text": "A jack-o'-lantern! I used to carve them every autumn."
+        }
       ]
     },
     {
       "id": "d-radio",
+      "essential": true,
       "variants": [
-        { "id": "d-radio-h", "mood": "friendly", "intensity": "haunted", "text": "My voice is still out there, in the static. Find it." },
-        { "id": "d-radio-f", "mood": "friendly", "intensity": "friendly", "text": "I left a little of myself on the radio. Can you tune in?" },
-        { "id": "d-radio-hc", "mood": "curious", "intensity": "haunted", "text": "My voice is still out there, in the static. Find it." },
-        { "id": "d-radio-fc", "mood": "curious", "intensity": "friendly", "text": "I left a little of myself on the radio. Can you tune in?" }
+        {
+          "id": "d-radio-h",
+          "mood": "friendly",
+          "intensity": "haunted",
+          "text": "My voice is still out there, in the static. Turn the radio dial until you find it."
+        },
+        {
+          "id": "d-radio-f",
+          "mood": "friendly",
+          "intensity": "friendly",
+          "text": "I left a little of myself on the radio. Turn the dial slowly and tune in!"
+        },
+        {
+          "id": "d-radio-hc",
+          "mood": "curious",
+          "intensity": "haunted",
+          "text": "My voice is still out there, in the static. Turn the radio dial until you find it."
+        },
+        {
+          "id": "d-radio-fc",
+          "mood": "curious",
+          "intensity": "friendly",
+          "text": "I left a little of myself on the radio. Turn the dial slowly and tune in!"
+        },
+        {
+          "id": "d-radio-suspicious-h",
+          "mood": "suspicious",
+          "intensity": "haunted",
+          "text": "My voice is still out there, in the static. Turn the radio dial until you find it."
+        },
+        {
+          "id": "d-radio-angry-h",
+          "mood": "angry",
+          "intensity": "haunted",
+          "text": "My voice is still out there, in the static. Turn the radio dial until you find it."
+        },
+        {
+          "id": "d-radio-frightened-h",
+          "mood": "frightened",
+          "intensity": "haunted",
+          "text": "My voice is still out there, in the static. Turn the radio dial until you find it."
+        },
+        {
+          "id": "d-radio-released-h",
+          "mood": "released",
+          "intensity": "haunted",
+          "text": "My voice is still out there, in the static. Turn the radio dial until you find it."
+        },
+        {
+          "id": "d-radio-suspicious-f",
+          "mood": "suspicious",
+          "intensity": "friendly",
+          "text": "I left a little of myself on the radio. Turn the dial slowly and tune in!"
+        },
+        {
+          "id": "d-radio-angry-f",
+          "mood": "angry",
+          "intensity": "friendly",
+          "text": "I left a little of myself on the radio. Turn the dial slowly and tune in!"
+        },
+        {
+          "id": "d-radio-frightened-f",
+          "mood": "frightened",
+          "intensity": "friendly",
+          "text": "I left a little of myself on the radio. Turn the dial slowly and tune in!"
+        },
+        {
+          "id": "d-radio-released-f",
+          "mood": "released",
+          "intensity": "friendly",
+          "text": "I left a little of myself on the radio. Turn the dial slowly and tune in!"
+        }
       ]
     },
     {
       "id": "d-heard",
+      "essential": true,
       "variants": [
-        { "id": "d-heard-h", "mood": "friendly", "intensity": "haunted", "text": "{{nickname}}… you heard me. Now say it. Say my name." },
-        { "id": "d-heard-f", "mood": "friendly", "intensity": "friendly", "text": "You found me, {{nickname}}! Do you know my name now?" },
-        { "id": "d-heard-hc", "mood": "curious", "intensity": "haunted", "text": "{{nickname}}… you heard me. Now say it. Say my name." },
-        { "id": "d-heard-fc", "mood": "curious", "intensity": "friendly", "text": "You found me, {{nickname}}! Do you know my name now?" }
+        {
+          "id": "d-heard-h",
+          "mood": "friendly",
+          "intensity": "haunted",
+          "text": "{{nickname}}… you heard me. Now say it. Say my name."
+        },
+        {
+          "id": "d-heard-f",
+          "mood": "friendly",
+          "intensity": "friendly",
+          "text": "You found me, {{nickname}}! Do you know my name now?"
+        },
+        {
+          "id": "d-heard-hc",
+          "mood": "curious",
+          "intensity": "haunted",
+          "text": "{{nickname}}… you heard me. Now say it. Say my name."
+        },
+        {
+          "id": "d-heard-fc",
+          "mood": "curious",
+          "intensity": "friendly",
+          "text": "You found me, {{nickname}}! Do you know my name now?"
+        },
+        {
+          "id": "d-heard-suspicious-h",
+          "mood": "suspicious",
+          "intensity": "haunted",
+          "text": "{{nickname}}… you heard me. Now say it. Say my name."
+        },
+        {
+          "id": "d-heard-angry-h",
+          "mood": "angry",
+          "intensity": "haunted",
+          "text": "{{nickname}}… you heard me. Now say it. Say my name."
+        },
+        {
+          "id": "d-heard-frightened-h",
+          "mood": "frightened",
+          "intensity": "haunted",
+          "text": "{{nickname}}… you heard me. Now say it. Say my name."
+        },
+        {
+          "id": "d-heard-released-h",
+          "mood": "released",
+          "intensity": "haunted",
+          "text": "{{nickname}}… you heard me. Now say it. Say my name."
+        },
+        {
+          "id": "d-heard-suspicious-f",
+          "mood": "suspicious",
+          "intensity": "friendly",
+          "text": "You found me, {{nickname}}! Do you know my name now?"
+        },
+        {
+          "id": "d-heard-angry-f",
+          "mood": "angry",
+          "intensity": "friendly",
+          "text": "You found me, {{nickname}}! Do you know my name now?"
+        },
+        {
+          "id": "d-heard-frightened-f",
+          "mood": "frightened",
+          "intensity": "friendly",
+          "text": "You found me, {{nickname}}! Do you know my name now?"
+        },
+        {
+          "id": "d-heard-released-f",
+          "mood": "released",
+          "intensity": "friendly",
+          "text": "You found me, {{nickname}}! Do you know my name now?"
+        }
       ]
     },
     {
       "id": "d-solved-name",
+      "essential": false,
       "variants": [
-        { "id": "d-sn-h", "mood": "friendly", "intensity": "haunted", "text": "Eleanor. A hundred years since anyone said it." },
-        { "id": "d-sn-f", "mood": "friendly", "intensity": "friendly", "text": "Eleanor! That's me. Thank you for remembering." }
+        {
+          "id": "d-sn-h",
+          "mood": "friendly",
+          "intensity": "haunted",
+          "text": "Eleanor. A hundred years since anyone said it."
+        },
+        {
+          "id": "d-sn-f",
+          "mood": "friendly",
+          "intensity": "friendly",
+          "text": "Eleanor! That's me. Thank you for remembering."
+        },
+        {
+          "id": "d-solved-name-curious-h",
+          "mood": "curious",
+          "intensity": "haunted",
+          "text": "Eleanor. A hundred years since anyone said it."
+        },
+        {
+          "id": "d-solved-name-suspicious-h",
+          "mood": "suspicious",
+          "intensity": "haunted",
+          "text": "Eleanor. A hundred years since anyone said it."
+        },
+        {
+          "id": "d-solved-name-angry-h",
+          "mood": "angry",
+          "intensity": "haunted",
+          "text": "Eleanor. A hundred years since anyone said it."
+        },
+        {
+          "id": "d-solved-name-frightened-h",
+          "mood": "frightened",
+          "intensity": "haunted",
+          "text": "Eleanor. A hundred years since anyone said it."
+        },
+        {
+          "id": "d-solved-name-released-h",
+          "mood": "released",
+          "intensity": "haunted",
+          "text": "Eleanor. A hundred years since anyone said it."
+        },
+        {
+          "id": "d-solved-name-curious-f",
+          "mood": "curious",
+          "intensity": "friendly",
+          "text": "Eleanor! That's me. Thank you for remembering."
+        },
+        {
+          "id": "d-solved-name-suspicious-f",
+          "mood": "suspicious",
+          "intensity": "friendly",
+          "text": "Eleanor! That's me. Thank you for remembering."
+        },
+        {
+          "id": "d-solved-name-angry-f",
+          "mood": "angry",
+          "intensity": "friendly",
+          "text": "Eleanor! That's me. Thank you for remembering."
+        },
+        {
+          "id": "d-solved-name-frightened-f",
+          "mood": "frightened",
+          "intensity": "friendly",
+          "text": "Eleanor! That's me. Thank you for remembering."
+        },
+        {
+          "id": "d-solved-name-released-f",
+          "mood": "released",
+          "intensity": "friendly",
+          "text": "Eleanor! That's me. Thank you for remembering."
+        }
       ]
     },
     {
       "id": "d-ritual",
+      "essential": true,
       "variants": [
-        { "id": "d-ritual-h", "mood": "friendly", "intensity": "haunted", "text": "Back to the painting. Three knocks, while the lantern burns, and the door opens." },
-        { "id": "d-ritual-f", "mood": "friendly", "intensity": "friendly", "text": "Last step! Knock three times on my portrait and I can finally go home." }
+        {
+          "id": "d-ritual-h",
+          "mood": "friendly",
+          "intensity": "haunted",
+          "text": "Back to the painting. Three knocks, while the lantern burns, and the door opens."
+        },
+        {
+          "id": "d-ritual-f",
+          "mood": "friendly",
+          "intensity": "friendly",
+          "text": "Last step! Knock three times on my portrait and I can finally go home."
+        },
+        {
+          "id": "d-ritual-curious-h",
+          "mood": "curious",
+          "intensity": "haunted",
+          "text": "Back to the painting. Three knocks, while the lantern burns, and the door opens."
+        },
+        {
+          "id": "d-ritual-suspicious-h",
+          "mood": "suspicious",
+          "intensity": "haunted",
+          "text": "Back to the painting. Three knocks, while the lantern burns, and the door opens."
+        },
+        {
+          "id": "d-ritual-angry-h",
+          "mood": "angry",
+          "intensity": "haunted",
+          "text": "Back to the painting. Three knocks, while the lantern burns, and the door opens."
+        },
+        {
+          "id": "d-ritual-frightened-h",
+          "mood": "frightened",
+          "intensity": "haunted",
+          "text": "Back to the painting. Three knocks, while the lantern burns, and the door opens."
+        },
+        {
+          "id": "d-ritual-released-h",
+          "mood": "released",
+          "intensity": "haunted",
+          "text": "Back to the painting. Three knocks, while the lantern burns, and the door opens."
+        },
+        {
+          "id": "d-ritual-curious-f",
+          "mood": "curious",
+          "intensity": "friendly",
+          "text": "Last step! Knock three times on my portrait and I can finally go home."
+        },
+        {
+          "id": "d-ritual-suspicious-f",
+          "mood": "suspicious",
+          "intensity": "friendly",
+          "text": "Last step! Knock three times on my portrait and I can finally go home."
+        },
+        {
+          "id": "d-ritual-angry-f",
+          "mood": "angry",
+          "intensity": "friendly",
+          "text": "Last step! Knock three times on my portrait and I can finally go home."
+        },
+        {
+          "id": "d-ritual-frightened-f",
+          "mood": "frightened",
+          "intensity": "friendly",
+          "text": "Last step! Knock three times on my portrait and I can finally go home."
+        },
+        {
+          "id": "d-ritual-released-f",
+          "mood": "released",
+          "intensity": "friendly",
+          "text": "Last step! Knock three times on my portrait and I can finally go home."
+        }
       ]
     },
     {
       "id": "d-release",
+      "essential": true,
       "variants": [
-        { "id": "d-release-h", "mood": "friendly", "intensity": "haunted", "text": "The lantern is lit. I can see the way now. Remember me on All Hallows' Eve." },
-        { "id": "d-release-f", "mood": "friendly", "intensity": "friendly", "text": "I can see the way home. Thank you, all of you. Happy Halloween!" }
+        {
+          "id": "d-release-h",
+          "mood": "friendly",
+          "intensity": "haunted",
+          "text": "The lantern is lit. I can see the way now. Remember me on All Hallows' Eve."
+        },
+        {
+          "id": "d-release-f",
+          "mood": "friendly",
+          "intensity": "friendly",
+          "text": "I can see the way home. Thank you, all of you. Happy Halloween!"
+        },
+        {
+          "id": "d-release-curious-h",
+          "mood": "curious",
+          "intensity": "haunted",
+          "text": "The lantern is lit. I can see the way now. Remember me on All Hallows' Eve."
+        },
+        {
+          "id": "d-release-suspicious-h",
+          "mood": "suspicious",
+          "intensity": "haunted",
+          "text": "The lantern is lit. I can see the way now. Remember me on All Hallows' Eve."
+        },
+        {
+          "id": "d-release-angry-h",
+          "mood": "angry",
+          "intensity": "haunted",
+          "text": "The lantern is lit. I can see the way now. Remember me on All Hallows' Eve."
+        },
+        {
+          "id": "d-release-frightened-h",
+          "mood": "frightened",
+          "intensity": "haunted",
+          "text": "The lantern is lit. I can see the way now. Remember me on All Hallows' Eve."
+        },
+        {
+          "id": "d-release-released-h",
+          "mood": "released",
+          "intensity": "haunted",
+          "text": "The lantern is lit. I can see the way now. Remember me on All Hallows' Eve."
+        },
+        {
+          "id": "d-release-curious-f",
+          "mood": "curious",
+          "intensity": "friendly",
+          "text": "I can see the way home. Thank you, all of you. Happy Halloween!"
+        },
+        {
+          "id": "d-release-suspicious-f",
+          "mood": "suspicious",
+          "intensity": "friendly",
+          "text": "I can see the way home. Thank you, all of you. Happy Halloween!"
+        },
+        {
+          "id": "d-release-angry-f",
+          "mood": "angry",
+          "intensity": "friendly",
+          "text": "I can see the way home. Thank you, all of you. Happy Halloween!"
+        },
+        {
+          "id": "d-release-frightened-f",
+          "mood": "frightened",
+          "intensity": "friendly",
+          "text": "I can see the way home. Thank you, all of you. Happy Halloween!"
+        },
+        {
+          "id": "d-release-released-f",
+          "mood": "released",
+          "intensity": "friendly",
+          "text": "I can see the way home. Thank you, all of you. Happy Halloween!"
+        }
       ]
     }
   ],
   "folklore": [
-    { "id": "f-jack-o-lantern", "title": "The jack-o'-lantern", "source": "Encyclopaedia Britannica, \"Jack-o'-lantern\"" },
-    { "id": "f-samhain", "title": "Samhain", "source": "Encyclopaedia Britannica, \"Samhain\"" }
+    {
+      "id": "f-jack-o-lantern",
+      "title": "The jack-o'-lantern",
+      "source": "Wikipedia, \"Jack-o'-lantern\""
+    },
+    {
+      "id": "f-samhain",
+      "title": "Samhain",
+      "source": "Wikipedia, \"Samhain\""
+    }
   ]
 }

@@ -39,6 +39,8 @@ Visual layer done (Dec 3), driven by PREVIEW data only (`client/src/preview/`). 
   - `useSpiritPresence` (position from snapshot only; events pick migrate vs recover animation; suspense during grace)
   - `VesselScreen` (/join/:sessionId), `LivePossessionStage` (landing: laptop = host + Portrait, QR + copy link), `LiveControlRoom` (/host/:sessionId)
 - ✅ Phone landing: "Possess my phone" on a phone opens a join panel (open invite link / go host on a laptop), never asks it to scan itself
+- ✅ Live screens use Kiro's `latestDialogue` and `activePuzzles`; content files only add placement, titles and per-viewer variants
+- ✅ Ritual knock progress on the portrait · one StateScreen for waking / waiting / lost / ended / invalid states
 - ✅ New presentational pieces: SuspenseVeil (grace period), PuzzleCard, ClueList, Finale with Grimoire pages
 - ⬜ Not yet tested on a real phone or in Safari
 
@@ -47,7 +49,8 @@ Visual layer done (Dec 3), driven by PREVIEW data only (`client/src/preview/`). 
 
 ## Phase 5 — Story + accessibility (Claude)
 - ✅ Hollow Lantern + Masquerade Guest as data in Kiro's schema (`content/experiences/*.json`) + public `.meta.json` (titles, prompts, radio bands). Reference/reachability checked by script; not yet run through Kiro's `validateExperience` (not published yet)
-- ✅ 5 Grimoire entries with history/legend split and Britannica sources (`content/folklore/entries.json`) — needs your fact check before submission
+- ✅ 5 Grimoire entries; all 9 claims checked against the cited Wikipedia pages on Dec 3 (Britannica blocked automated reading, so it is no longer cited); 3 wordings tightened. A human should still re-read before submission
+- ✅ Both stories: puzzle `prompt` field, essential flags on instruction lines, every dialogue has all 12 mood × intensity variants
 - ⬜ Friendly/Haunted, sound, reduced motion, captions
 
 ## Phase 6 — Compiler (Kiro) + Haunt Architect (Claude) — MUST
@@ -55,12 +58,14 @@ Visual layer done (Dec 3), driven by PREVIEW data only (`client/src/preview/`). 
 - ⬜ (Claude) Architect form: title, theme, spirit, vessels, difficulty, intensity, puzzle picks
 - ✅ (Claude) template library (`content/templates/library.json`) + deterministic builder → real Experience JSON (`client/src/live/architect/buildExperience.ts`, checked by script)
 - ✅ (Claude) Architect form options now read from the same library
-- ⬜ (Claude) wire Inspect → validateExperience and Summon → session:create (blocked on shared) · ⬜ compiler report UI · ⬜ read-only story graph · ⬜ Summon launches it
-- 🟨 (Claude) *The Masquerade Guest* content written; running it needs the engine
+- ✅ (Claude) 3 new library puzzles (spirit's own name hidden on the radio, souling, Samhain) so built stories differ in structure, vessels and folklore
+- ✅ (Claude) StoryGraph component + `toGraph(experience)` for the Inspect step
+- ⬜ (Claude) wire Inspect → validateExperience + graph, Summon → session:create (blocked on shared) · ⬜ compiler report UI · ⬜ read-only story graph · ⬜ Summon launches it
+- ✅ (Claude) *The Masquerade Guest* rewritten: 4 scenes, branching start (knock OR tune), 2 folklore puzzles (guising, souling) on different vessels. Running it needs the engine
 - ⬜ (SHOULD) live AI generation, labelled
 
 ## Phase 7 — Virtual mode (Claude) · Phase 8 — Deploy + submission
-- ⬜ Virtual vessels over real sockets + offline fallback
+- 🟨 `/demo` written (`client/src/live/VirtualDemo.tsx`): host + 3 virtual vessels on real sockets, real sever/restore, spirit trail between frames. Blocked on shared exports; offline fallback blocked on request #7
 - ⬜ Phone test on deployed URL · ⬜ README · ⬜ kiro-usage.md · ⬜ video · ⬜ Devpost · ⬜ blog · ⬜ social
 
 ## Known limitations (keep honest)

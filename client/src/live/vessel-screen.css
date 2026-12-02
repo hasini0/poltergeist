@@ -22,3 +22,6 @@
 .vs-notice h1 { font-size: 1.8rem; margin: 0; }
 .vs-severed { position: relative; min-height: 70vh; display: grid; place-items: end center; padding-bottom: 3rem; }
 .vs-severed__retry { position: relative; z-index: 30; }
+.vs--embedded { width: 100%; padding: 0; gap: 0.6rem; }
+.vs--embedded .puzzle-card { padding: 0.7rem; }
+.vs--embedded .puzzle-card__prompt { font-size: 1.05rem; }

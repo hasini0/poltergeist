@@ -114,6 +114,9 @@
 .portrait__detail { font-family: var(--font-serif); font-style: italic; font-size: 0.8rem; }
 .portrait--compact .portrait__plaque { padding: 0.3rem 0.9rem; }
 .portrait--compact .portrait__name { font-size: 0.68rem; }
+.portrait__knocks { display: flex; gap: 10px; margin: 0; }
+.portrait__knock { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--gold-dim); transition: background 0.3s, box-shadow 0.3s; }
+.portrait__knock.is-on { background: radial-gradient(circle, #fff3cf, #e8822a); box-shadow: 0 0 12px 2px rgb(232 130 42 / 0.6); border-color: #ffd27a; }
 .portrait__whisper { max-width: 34ch; padding-inline: 0.5rem; }
 
 :root[data-motion="reduced"] .portrait__frame[data-knocked] { animation: none; }

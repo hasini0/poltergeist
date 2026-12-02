@@ -1,10 +1,10 @@
 /**
  * Client-side lookup of built-in experience content (content/experiences/*.json, Claude-owned).
  *
- * WHY THIS EXISTS: the engine views do not yet carry spoken-line text, active puzzles or a title
- * (docs/integration-requests.md #1–#3). For BUILT-IN experiences the client already has the same
- * public document, so it can resolve those by id. Answers are never read here.
- * When Kiro adds `lastSaid` / `activePuzzles` / `title` to the views, prefer those and delete the fallbacks.
+ * The engine views carry the current line (`latestDialogue`) and puzzle prompts (`activePuzzles`).
+ * This file adds what the views still lack for built-ins: a title, which vessel shows each puzzle,
+ * radio stations, ambient captions, and re-picking a line for this viewer's own Friendly/Haunted choice.
+ * Answers are never read here.
  */
 import type { Experience, Intensity } from "@poltergeist/shared";
 import hollowLantern from "../../../content/experiences/hollow-lantern.json";
@@ -49,12 +49,6 @@ export function builtIn(id: string | null | undefined): BuiltIn | null {
   return id ? (BUILT_INS[id] ?? null) : null;
 }
 
-/** Puzzles active at a story node, with public prompt data only. */
-export function activePuzzles(story: BuiltIn, nodeId: string) {
-  const node = story.experience.nodes.find((n) => n.id === nodeId);
-  return (node?.activePuzzleIds ?? []).map((id) => ({ id, ...(story.meta.puzzles[id] ?? { role: "detector" as const, prompt: "Answer the spirit", inputLabel: "Your answer" }) }));
-}
-
 /** Pick a dialogue line for this viewer: exact (mood, intensity) → same intensity → first. */
 export function lineFor(story: BuiltIn, dialogueId: string, mood: string, intensity: Intensity, nicknames: Record<string, string>, selfVesselId?: string): string | undefined {
   const d = story.experience.dialogues.find((x) => x.id === dialogueId);
@@ -63,11 +57,4 @@ export function lineFor(story: BuiltIn, dialogueId: string, mood: string, intens
   if (!v) return undefined;
   const name = (selfVesselId && nicknames[selfVesselId]) || Object.values(nicknames)[0] || "friend";
   return v.text.replaceAll("{{nickname}}", name);
-}
-
-/** The most recent `say` on entering a node: used to restore the current line after a reconnect. */
-export function nodeLineId(story: BuiltIn, nodeId: string): string | undefined {
-  const node = story.experience.nodes.find((n) => n.id === nodeId);
-  const says = (node?.onEnter ?? []).filter((a): a is Extract<typeof a, { type: "say" }> => a.type === "say");
-  return says.at(-1)?.dialogueId;
 }

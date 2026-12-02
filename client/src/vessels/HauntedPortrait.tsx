@@ -23,6 +23,8 @@ export interface HauntedPortraitProps {
   followPointer?: boolean;
   /** This viewer's Friendly/Haunted presentation. Defaults to the device setting. */
   intensity?: Intensity;
+  /** Ritual progress, e.g. 2 of 3 knocks. Shown as candle marks under the plaque. */
+  knockProgress?: { count: number; needed: number };
 }
 
 /**
@@ -39,6 +41,7 @@ export function HauntedPortrait({
   compact = false,
   followPointer = true,
   intensity,
+  knockProgress,
 }: HauntedPortraitProps) {
   const { reducedMotion } = usePrefs();
   const look = useIntensity(intensity);
@@ -89,6 +92,16 @@ export function HauntedPortrait({
         <span className="portrait__name">{spiritName}</span>
         {!compact && <span className="portrait__detail">{plaqueDetail}</span>}
       </figcaption>
+      {knockProgress && (
+        <p className="portrait__knocks" aria-live="polite">
+          <span className="sr-only">
+            {knockProgress.count} of {knockProgress.needed} knocks
+          </span>
+          {Array.from({ length: knockProgress.needed }, (_, i) => (
+            <span key={i} className={`portrait__knock ${i < knockProgress.count ? "is-on" : ""}`} aria-hidden="true" />
+          ))}
+        </p>
+      )}
       <Whisper text={whisper} speaker={spiritName} className="portrait__whisper" />
     </figure>
   );

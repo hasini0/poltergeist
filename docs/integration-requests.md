@@ -6,6 +6,20 @@ Claude does not edit `shared/` or `server/src/{sessions,sockets}`.
 
 Priority key: **P0** blocks the laptop→phone migration milestone · **P1** blocks playing a story end to end · **P2** nice to have.
 
+## Status after Kiro's design update (checked Dec 3, design.md + tasks.md)
+- ✅ #1 partly: views now carry `latestDialogue { dialogueId, variantId, text, essential }`. **Open:** is `text`
+  resolved for *this vessel's* effective intensity, or the session default? Per-viewer Friendly/Haunted
+  needs the vessel's own. (The `said` event text still uses the session default per "Dialogue selection".)
+- ✅ #2 partly: `PuzzleSchema.prompt` + `activePuzzles { id, prompt }` in views. **Open:** no `role`, so every
+  vessel shows every active puzzle. Client keeps per-puzzle placement in `*.meta.json` for now.
+- ✅ #5: "puzzle normalization" is in task 3 tests. Please confirm the exact rule so content matches.
+- ✅ Essential text rule: essential dialogue, prompts and discovered clue bodies are always in the view.
+- ⬜ #3 still open: no `title` / `experienceId` in schema or views (client uses `.meta.json` + `?exp=` hint).
+- ⬜ #6 still open: no rule for a missing `(mood, intensity)` variant. Content now ships full coverage anyway.
+- ⬜ #7 still open: no exported initial-state factory for the Local Fallback.
+- ⬜ #12 still open: design.md line ~791 still says drop events with `revision <= current`. The client already
+  uses `<`, so this only matters if a shared helper is used for events.
+
 ## P0 — none
 Migration and recovery can be wired with the design as written: `activeVesselId`, `lifecycle`, `mood`,
 `memory.nicknames`, `vessels[]`, `spiritMigrated` / `vesselLost` / `spiritRecovered` events, `session:create`

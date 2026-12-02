@@ -7,6 +7,7 @@ import { Link, useParams } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
 import { Copy, Pause, Play, Power, RotateCcw, Square } from "lucide-react";
 import type { DomainEvent, HostView } from "@poltergeist/shared";
+import { StateScreen } from "../design/StateScreen.tsx";
 import { Ghost } from "../spirit/Ghost.tsx";
 import { ClueList } from "../vessels/ClueList.tsx";
 import { hostStore, joinUrl } from "./credentials.ts";
@@ -30,9 +31,15 @@ export function LiveControlRoom() {
     return story ? `${url}${url.includes("?") ? "&" : "?"}exp=${story.meta.experienceId}` : url;
   }, [saved, story]);
 
-  if (!saved) return <Gone text="This browser doesn't hold the host key for that haunting. Only the tab that summoned it can control it." />;
-  if (host.link.status === "denied" || host.link.status === "expired") return <Gone text="This haunting has ended or expired." />;
-  if (!hv) return <p className="container whisper" style={{ paddingBlock: "4rem", textAlign: "center" }}>Opening the control room…</p>;
+  const summon = (
+    <Link to="/architect" className="btn">
+      Summon a new haunting
+    </Link>
+  );
+  if (!saved) return <StateScreen kind="denied" title="No host key here" text="Only the browser tab that summoned this haunting can control it." action={summon} />;
+  if (host.link.status === "denied" || host.link.status === "expired") return <StateScreen kind="ended" title="This haunting has ended" text="The session closed or expired." action={summon} />;
+  if (host.link.status === "offline") return <StateScreen kind="lost" title="The engine is silent" text="We can't reach the server right now." action={<button className="btn" onClick={host.link.retry}>Try again</button>} />;
+  if (!hv) return <StateScreen kind="waking" title="Opening the control room…" home={false} />;
 
   const run = async (p: Promise<{ ok: boolean; error?: { message: string } }>) => {
     const r = await p;
@@ -276,19 +283,6 @@ function Meter({ label, value }: { label: string; value: number }) {
       <div className="meter__track" role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value * 100)}>
         <div className="meter__fill" style={{ width: `${value * 100}%` }} />
       </div>
-    </div>
-  );
-}
-
-function Gone({ text }: { text: string }) {
-  return (
-    <div className="container" style={{ display: "grid", justifyItems: "center", gap: "1rem", paddingBlock: "4rem", textAlign: "center" }}>
-      <p className="whisper" style={{ fontSize: "1.3rem" }}>
-        {text}
-      </p>
-      <Link to="/architect" className="btn">
-        Summon a new haunting
-      </Link>
     </div>
   );
 }

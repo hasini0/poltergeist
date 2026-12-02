@@ -1,0 +1,10 @@
+.story-graph { width: 100%; height: auto; }
+.story-graph__edge path { fill: none; stroke: rgb(199 167 108 / 0.45); stroke-width: 1.5; }
+.story-graph__edge text { fill: var(--ivory-dim); font-size: 9px; font-family: var(--font-body); }
+.story-graph__node circle { fill: #120f16; stroke: var(--gold); stroke-width: 1.5; }
+.story-graph__node--start circle { fill: var(--burgundy); }
+.story-graph__node--puzzle circle { stroke: var(--spectral-soft); }
+.story-graph__node--end circle { fill: #3a2f1c; stroke: #f1d79a; stroke-width: 2; }
+.story-graph__node.is-unreachable circle { stroke: var(--blood); stroke-dasharray: 3 3; }
+.story-graph__label { fill: var(--ivory); font-size: 10.5px; font-family: var(--font-body); }
+.story-graph__vessel { fill: var(--gold-dim); font-size: 8.5px; letter-spacing: 0.1em; text-transform: uppercase; font-family: var(--font-body); }

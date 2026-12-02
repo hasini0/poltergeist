@@ -1,288 +1,184 @@
 {
-  "$comment": "Template library for the Haunt Architect. The builder combines these into a real Experience document; nothing here is executed. {spirit} is replaced with the spirit's name.",
+  "$comment": "Template library for the Haunt Architect. The builder combines these into a real Experience (shared ExperienceSchema). Nothing here is executed. {spirit} becomes the spirit's name. Each puzzle template is one or more steps; a step is either an answer (text / choice / dial) or a trigger (a vessel interaction the client always supports, e.g. the three-knock ritual).",
   "themes": [
     {
       "id": "lantern",
       "name": "Jack-o'-lantern mystery",
       "blurb": "A lantern that will not go out, and the soul bound to it.",
-      "intro": {
-        "haunted": "The lantern burns, and I burn with it. I am {spirit}. Knock, and I will wake.",
-        "friendly": "Hello! I'm {spirit}, and I live in this lantern-lit painting. Knock to wake me up!"
-      },
-      "outro": {
-        "haunted": "The flame gutters out. Thank you. I can rest now.",
-        "friendly": "The lantern can go out now. Thank you, and happy Halloween!"
-      },
+      "intro": { "haunted": "The lantern burns, and I burn with it. I am {spirit}. Knock on my portrait, and I will wake.", "friendly": "Hello! I'm {spirit}, and I live in this lantern-lit painting. Knock on the portrait to wake me up!" },
+      "outro": { "haunted": "The flame gutters out. Thank you. I can rest now.", "friendly": "The lantern can go out now. Thank you, and happy Halloween!" },
       "folkloreId": "f-jack-o-lantern"
     },
     {
       "id": "portrait",
       "name": "Haunted portrait",
       "blurb": "Someone is still sitting for a painting finished a century ago.",
-      "intro": {
-        "haunted": "A hundred years I have sat for this painting. I am {spirit}. Knock on the frame.",
-        "friendly": "I've been sitting for this painting for ages! I'm {spirit}. Knock and say hello."
-      },
-      "outro": {
-        "haunted": "The paint is dry at last. I am free of the frame.",
-        "friendly": "Finally, I can stretch my legs! Thank you!"
-      },
+      "intro": { "haunted": "A hundred years I have sat for this painting. I am {spirit}. Knock on the frame.", "friendly": "I've been sitting for this painting for ages! I'm {spirit}. Knock on the frame and say hello." },
+      "outro": { "haunted": "The paint is dry at last. I am free of the frame.", "friendly": "Finally, I can stretch my legs! Thank you!" },
       "folkloreId": "f-all-hallows"
     },
     {
       "id": "witch",
       "name": "Witch's curse",
       "blurb": "A hex left half-spoken. Finish it, or break it.",
-      "intro": {
-        "haunted": "I am {spirit}, and my last spell was never finished. Knock, and hear it.",
-        "friendly": "I'm {spirit}, a witch with an unfinished spell. Knock and help me fix it!"
-      },
-      "outro": {
-        "haunted": "The hex is broken. The circle opens. Go, before I change my mind.",
-        "friendly": "Spell fixed! You'd make wonderful apprentices."
-      },
+      "intro": { "haunted": "I am {spirit}, and my last spell was never finished. Knock on the portrait, and hear it.", "friendly": "I'm {spirit}, a witch with an unfinished spell. Knock on the portrait and help me fix it!" },
+      "outro": { "haunted": "The hex is broken. The circle opens. Go, before I change my mind.", "friendly": "Spell fixed! You'd make wonderful apprentices." },
       "folkloreId": "f-samhain"
     },
     {
       "id": "masquerade",
       "name": "Haunted masquerade",
       "blurb": "One guest at the ball is not wearing a mask.",
-      "intro": {
-        "haunted": "Every guest wears a mask but me. I am {spirit}. Knock, and join the dance.",
-        "friendly": "Welcome to the ball! I'm {spirit}, the only one without a costume. Knock to dance!"
-      },
-      "outro": {
-        "haunted": "Dawn breaks over the ballroom. The dance is over.",
-        "friendly": "What a party! See you next Halloween."
-      },
+      "intro": { "haunted": "Every guest wears a mask but me. I am {spirit}. Knock on the portrait, and join the dance.", "friendly": "Welcome to the ball! I'm {spirit}, the only one without a costume. Knock on the portrait to dance!" },
+      "outro": { "haunted": "Dawn breaks over the ballroom. The dance is over.", "friendly": "What a party! See you next Halloween." },
       "folkloreId": "f-guising"
     },
     {
       "id": "investigation",
       "name": "Paranormal investigation",
       "blurb": "Instruments out. Something is reading back.",
-      "intro": {
-        "haunted": "Your instruments are listening. So am I. I am {spirit}. Knock if you are brave.",
-        "friendly": "Ooh, ghost hunters! I'm {spirit}. Knock and let's see what your gadgets find."
-      },
-      "outro": {
-        "haunted": "Write it in your notes: {spirit} was here, and is gone.",
-        "friendly": "Great investigating! Case closed."
-      },
+      "intro": { "haunted": "Your instruments are listening. So am I. I am {spirit}. Knock on the portrait if you are brave.", "friendly": "Ooh, ghost hunters! I'm {spirit}. Knock on the portrait and let's see what your gadgets find." },
+      "outro": { "haunted": "Write it in your notes: {spirit} was here, and is gone.", "friendly": "Great investigating! Case closed." },
       "folkloreId": "f-all-hallows"
     },
     {
       "id": "object",
       "name": "Cursed object",
       "blurb": "A gift nobody remembers buying.",
-      "intro": {
-        "haunted": "Nobody remembers bringing me here. I am {spirit}. Knock, and remember.",
-        "friendly": "Surprise! I'm {spirit}, the mystery gift. Knock to unwrap the story."
-      },
-      "outro": {
-        "haunted": "Unwrapped, unbound. The curse is lifted.",
-        "friendly": "Gift unwrapped! Thanks for playing."
-      },
+      "intro": { "haunted": "Nobody remembers bringing me here. I am {spirit}. Knock on the portrait, and remember.", "friendly": "Surprise! I'm {spirit}, the mystery gift. Knock on the portrait to unwrap the story." },
+      "outro": { "haunted": "Unwrapped, unbound. The curse is lifted.", "friendly": "Gift unwrapped! Thanks for playing." },
       "folkloreId": "f-souling"
     }
   ],
   "temperaments": [
-    {
-      "id": "melancholy",
-      "name": "Melancholy",
-      "initialMood": "curious"
-    },
-    {
-      "id": "mischievous",
-      "name": "Mischievous",
-      "initialMood": "friendly"
-    },
-    {
-      "id": "wary",
-      "name": "Wary",
-      "initialMood": "suspicious"
-    },
-    {
-      "id": "vengeful",
-      "name": "Vengeful",
-      "initialMood": "angry"
-    }
+    { "id": "melancholy", "name": "Melancholy", "initialMood": "curious" },
+    { "id": "mischievous", "name": "Mischievous", "initialMood": "friendly" },
+    { "id": "wary", "name": "Wary", "initialMood": "suspicious" },
+    { "id": "vengeful", "name": "Vengeful", "initialMood": "angry" }
   ],
   "puzzles": [
     {
       "id": "lantern-riddle",
       "name": "The lantern riddle",
-      "role": "detector",
-      "kind": "answer",
       "blurb": "A riddle drawn from lantern folklore.",
-      "prompt": "Answer the lantern's riddle",
-      "inputLabel": "What am I?",
-      "answers": [
-        "jack-o'-lantern",
-        "jack o lantern",
-        "jack-o-lantern",
-        "jack o' lantern",
-        "jackolantern",
-        "a jack-o'-lantern",
-        "lantern"
-      ],
-      "clue": {
-        "title": "The lantern's riddle",
-        "body": "Carved with a face, lit from within, I keep wandering souls from coming in. What am I?"
-      },
-      "hint": "It starts as a pumpkin or a turnip.",
-      "line": {
-        "haunted": "I am in your hand now. Answer my riddle.",
-        "friendly": "I hopped into your phone! Can you solve my riddle?"
-      },
-      "folkloreId": "f-jack-o-lantern"
+      "folkloreId": "f-jack-o-lantern",
+      "steps": [
+        {
+          "role": "detector",
+          "interaction": "text",
+          "prompt": "Answer the lantern's riddle in your clues: what am I?",
+          "answers": ["jack-o'-lantern", "jack o lantern", "a jack-o'-lantern", "lantern", "pumpkin", "a pumpkin", "carved pumpkin"],
+          "clue": { "title": "The lantern's riddle", "body": "Carved with a face, lit from within, I keep wandering souls from coming in. What am I?" },
+          "hint": "It starts as a pumpkin or a turnip.",
+          "line": { "haunted": "I am in your hand now. Answer my riddle.", "friendly": "I hopped into your phone! Can you solve my riddle?" }
+        }
+      ]
     },
     {
       "id": "masks",
       "name": "Whose face?",
-      "role": "detector",
-      "kind": "answer",
       "blurb": "A disguise puzzle rooted in Halloween guising.",
-      "prompt": "Why do the living hide their faces tonight?",
-      "inputLabel": "They wear a…",
-      "answers": [
-        "costume",
-        "a costume",
-        "mask",
-        "a mask",
-        "disguise",
-        "a disguise"
-      ],
-      "clue": {
-        "title": "The borrowed face",
-        "body": "On this one night, the living borrow a face so the dead will not know them. What do they wear?"
-      },
-      "hint": "Children wear one when they go trick-or-treating.",
-      "line": {
-        "haunted": "Tell me why you all hide your faces.",
-        "friendly": "Everyone's dressed up! Do you know why?"
-      },
-      "folkloreId": "f-guising"
+      "folkloreId": "f-guising",
+      "steps": [
+        {
+          "role": "detector",
+          "interaction": "text",
+          "prompt": "Why do the living hide their faces tonight? Name what they wear.",
+          "answers": ["costume", "a costume", "costumes", "mask", "a mask", "masks", "disguise", "a disguise"],
+          "clue": { "title": "The borrowed face", "body": "On this one night, the living borrow a face so the dead will not know them. What do they wear?" },
+          "hint": "Children wear one when they go trick-or-treating.",
+          "line": { "haunted": "Tell me why you all hide your faces.", "friendly": "Everyone's dressed up! Do you know why?" }
+        }
+      ]
     },
     {
       "id": "frequency",
       "name": "The lost frequency",
-      "role": "radio",
-      "kind": "interaction",
-      "interaction": "tuned",
-      "blurb": "Find the station where the dead still talk.",
-      "prompt": "Tune the radio until a voice comes through",
-      "clue": {
-        "title": "A voice on the dial",
-        "body": "A voice drifts on the radio, somewhere near 97 on the dial."
-      },
-      "hint": "Turn the dial slowly between 96 and 98.",
-      "line": {
-        "haunted": "Listen. I am in the static now.",
-        "friendly": "I'm on the radio! Tune in and find me."
-      },
-      "radioBand": {
-        "frequency": 97.7,
-        "message": "…can you hear me… I am still here…"
-      }
+      "blurb": "Tune the radio to the station where the dead still talk.",
+      "steps": [
+        {
+          "role": "radio",
+          "interaction": "dial",
+          "prompt": "Tune the radio to the frequency in your clues and lock it in.",
+          "answers": ["97.7"],
+          "clue": { "title": "A voice on the dial", "body": "A voice drifts on the radio at 97.7 on the dial." },
+          "hint": "The clue gives the exact number.",
+          "line": { "haunted": "Listen. I am in the static now.", "friendly": "I'm on the radio! Tune in and find me." }
+        }
+      ]
     },
     {
       "id": "knock",
       "name": "The knocking code",
-      "role": "portrait",
-      "kind": "interaction",
-      "interaction": "ritual",
-      "blurb": "Knock in the pattern the spirit asks for.",
-      "prompt": "Knock three times on the portrait",
-      "clue": {
-        "title": "The knocking code",
-        "body": "Three knocks on the frame, close together, open the way."
-      },
-      "hint": "Knock quickly, within a few seconds.",
-      "line": {
-        "haunted": "Back to the painting. Three knocks. Now.",
-        "friendly": "Back in my painting! Knock three times, quick!"
-      },
-      "ritual": {
-        "knocks": 3
-      }
+      "blurb": "Knock three times on the portrait, quickly.",
+      "steps": [
+        {
+          "role": "portrait",
+          "trigger": "ritual",
+          "clue": { "title": "The knocking code", "body": "Three knocks on the portrait's frame, within a few seconds, open the way." },
+          "line": { "haunted": "Back to the painting. Three knocks. Now.", "friendly": "Back in my painting! Knock three times on the frame, quick!" }
+        }
+      ]
     },
     {
       "id": "spirit-name",
       "name": "Say my name",
-      "role": "radio",
-      "kind": "answer",
-      "blurb": "The spirit's own name is hidden in a radio transmission. Personal to each haunting.",
-      "prompt": "A name is hidden in the radio's static. Whose?",
-      "inputLabel": "The name",
-      "answersFromSpiritName": true,
-      "clue": {
-        "title": "A name in the static",
-        "body": "Tune the radio. Somebody keeps repeating their name."
-      },
-      "hint": "Turn the dial slowly between 88 and 90.",
-      "line": {
-        "haunted": "Nobody has said my name in a hundred years. Find it.",
-        "friendly": "I've forgotten my own name! It's on the radio somewhere."
-      },
-      "radioBand": {
-        "frequency": 88.9,
-        "message": "…my name… my name was {spirit}…"
-      }
+      "blurb": "Tune the radio to hear the spirit's own name, then say it. Personal to each haunting.",
+      "steps": [
+        {
+          "role": "radio",
+          "interaction": "dial",
+          "prompt": "Somebody keeps repeating their name on the radio. Tune to the frequency in your clues and lock it in.",
+          "answers": ["88.9"],
+          "clue": { "title": "A name in the static", "body": "Tune the radio to 88.9. Somebody keeps repeating their name there." },
+          "hint": "The clue gives the exact number.",
+          "line": { "haunted": "Nobody has said my name in a hundred years. Find it.", "friendly": "I've forgotten my own name! It's on the radio somewhere." },
+          "revealOnSolve": { "title": "The transmission", "body": "…my name… my name was {spirit}…" }
+        },
+        {
+          "role": "radio",
+          "interaction": "text",
+          "prompt": "You heard it. Say the spirit's name.",
+          "answersFromSpiritName": true,
+          "clue": { "title": "Speak it aloud", "body": "Names have power on Halloween. Say the one you heard." },
+          "line": { "haunted": "You heard me. Now say it.", "friendly": "You found me! What's my name?" }
+        }
+      ]
     },
     {
       "id": "souling",
       "name": "A song at the door",
-      "role": "detector",
-      "kind": "answer",
-      "blurb": "A riddle about souling, the old door-to-door custom for the dead.",
-      "prompt": "What did the soulers ask for at the door?",
-      "inputLabel": "They were given…",
-      "answers": [
-        "soul cake",
-        "soul cakes",
-        "a soul cake",
-        "cake",
-        "cakes",
-        "soulcake",
-        "soulcakes"
-      ],
-      "clue": {
-        "title": "A song at the door",
-        "body": "Long ago, on All Souls' night, people went door to door singing for the dead, and were given small spiced cakes named for the souls they prayed for."
-      },
-      "hint": "The answer is a kind of cake.",
-      "line": {
-        "haunted": "Someone is singing at the door. Do you know what they want?",
-        "friendly": "Listen, singers at the door! What treat are they after?"
-      },
-      "folkloreId": "f-souling"
+      "blurb": "A choice puzzle about souling, the old door-to-door custom for the dead.",
+      "folkloreId": "f-souling",
+      "steps": [
+        {
+          "role": "detector",
+          "interaction": "choice",
+          "prompt": "What did the soulers ask for at the door?",
+          "choices": ["Soul cakes", "Gold coins", "Candles", "Pumpkins"],
+          "answers": ["soul cakes", "soul cake"],
+          "clue": { "title": "A song at the door", "body": "Long ago, around All Souls' Day, people went door to door praying for the dead, and were given small spiced cakes named for the souls they prayed for." },
+          "hint": "The answer is a kind of cake.",
+          "line": { "haunted": "Someone is singing at the door. Do you know what they want?", "friendly": "Listen, singers at the door! What treat are they after?" }
+        }
+      ]
     },
     {
       "id": "summers-end",
       "name": "Summer's end",
-      "role": "portrait",
-      "kind": "answer",
       "blurb": "Name the old Gaelic festival that Halloween grew from.",
-      "prompt": "Which old festival marked the end of summer, when the dead walked close?",
-      "inputLabel": "The festival",
-      "answers": [
-        "samhain",
-        "samhuinn",
-        "samhainn",
-        "sow-in",
-        "sowin"
-      ],
-      "clue": {
-        "title": "Summer's end",
-        "body": "Before Halloween had its name, the Gaels marked the end of the harvest with a festival whose name means 'summer's end'. It begins with S."
-      },
-      "hint": "It is pronounced 'SOW-in'.",
-      "line": {
-        "haunted": "Back in my frame. Tell me the name of the night the veil grows thin.",
-        "friendly": "Back in my painting! Do you know what the old harvest festival was called?"
-      },
-      "folkloreId": "f-samhain"
+      "folkloreId": "f-samhain",
+      "steps": [
+        {
+          "role": "portrait",
+          "interaction": "text",
+          "prompt": "Which old festival marked the end of summer, when the veil grew thin?",
+          "answers": ["samhain", "samhuinn", "samhainn", "sowin"],
+          "clue": { "title": "Summer's end", "body": "Before Halloween had its name, the Gaels marked the end of the harvest with a festival whose name means 'summer's end'. It begins with S." },
+          "hint": "It is pronounced 'SOW-in'.",
+          "line": { "haunted": "Back in my frame. Tell me the name of the night the veil grows thin.", "friendly": "Back in my painting! Do you know what the old harvest festival was called?" }
+        }
+      ]
     }
   ]
 }

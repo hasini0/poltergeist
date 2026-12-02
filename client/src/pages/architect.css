@@ -53,7 +53,7 @@
 .puzzle__body .muted { font-size: 0.88rem; }
 .puzzle__tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.3rem; }
 
-.inspect { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.6rem; }
+.inspect { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
 .inspect__report h3 { margin: 0.6rem 0 0.4rem; font-size: 1.15rem; }
 .inspect__report p { margin: 0 0 1rem; font-size: 0.92rem; }
 .inspect__seal { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; color: #170a0d; background: radial-gradient(circle at 35% 35%, #c44a5d, var(--blood) 60%, #5a1320); box-shadow: 0 0 0 3px rgb(158 38 56 / 0.3), 0 6px 18px rgb(0 0 0 / 0.6); }
@@ -87,3 +87,6 @@
   .architect__railstep span:last-child { display: none; }
   .architect__railstep.is-current span:last-child { display: inline; }
 }
+.inspect__note { margin: 0.4rem 0 0; font-size: 0.86rem; color: var(--spectral-soft); }
+.inspect__issues { margin: 0; padding-left: 1.1rem; font-size: 0.85rem; color: color-mix(in srgb, var(--dread) 55%, white); }
+.inspect__row span:last-child { text-align: right; }

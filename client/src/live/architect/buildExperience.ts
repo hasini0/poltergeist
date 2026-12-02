@@ -1,20 +1,18 @@
 /**
  * The Haunt Architect's template builder (deterministic, no AI).
  *
- * Turns the creator's choices into a real `Experience` document in Kiro's schema, plus the public
- * presentation metadata the views don't carry yet. The SAME runtime executes it: the result is sent
- * inline with `session:create` and validated by Kiro's `validateExperience` on both client and server.
- * Nothing story-specific lives in the engine or the UI components; it all comes from content/templates.
+ * Turns the creator's choices into a complete `Experience` in Kiro's shared schema and validates it with
+ * the real `ExperienceSchema` (to be replaced by `validateExperience` when exported). The same runtime
+ * executes it: it is sent inline with `session:create`. Everything a player needs (title, prompts,
+ * puzzle placement, dial/choice data, clues) lives in the document itself, so custom stories need no
+ * side files. Nothing story-specific lives in the engine or the UI.
  */
-import type { Experience } from "@poltergeist/shared";
+import { ExperienceSchema, type Experience, type Mood, type VesselRole } from "@poltergeist/shared";
 import library from "../../../../content/templates/library.json";
 import folklore from "../../../../content/folklore/entries.json";
-import type { ExperienceMeta } from "../story.ts";
 
-type Role = "portrait" | "detector" | "radio";
-type Mood = Experience["initialMood"];
 const MOODS: Mood[] = ["curious", "friendly", "suspicious", "angry", "frightened", "released"];
-const ROLE_ORDER: Role[] = ["portrait", "detector", "radio"];
+const ROLE_ORDER: VesselRole[] = ["portrait", "detector", "radio"];
 
 export interface ArchitectDraft {
   title: string;
@@ -22,43 +20,41 @@ export interface ArchitectDraft {
   minutes: number;
   spiritName: string;
   temperament: string;
-  vessels: Role[];
+  vessels: VesselRole[];
   difficulty: "Gentle" | "Tricky" | "Fiendish";
   puzzles: string[];
 }
 
-export interface BuildResult {
-  experience: Experience;
-  meta: ExperienceMeta;
-  /** Problems the builder can already see (the compiler/validation gate does the full check). */
-  notes: string[];
-}
+export type BuildResult =
+  | { ok: true; experience: Experience; notes: string[] }
+  | { ok: false; issues: string[]; notes: string[] };
 
 type Line = { haunted: string; friendly: string };
 
-/** Shape of content/templates/library.json puzzles (Claude's content format, not an engine contract). */
-interface PuzzleTemplate {
-  id: string;
-  name: string;
-  role: Role;
-  kind: "answer" | "interaction";
-  blurb: string;
-  prompt: string;
-  inputLabel?: string;
+/** Shape of content/templates/library.json (Claude's content format, not an engine contract). */
+interface Step {
+  role: VesselRole;
+  interaction?: "text" | "choice" | "dial";
+  /** A vessel interaction that advances the story instead of an answer (e.g. "ritual" = three knocks). */
+  trigger?: string;
+  prompt?: string;
   answers?: string[];
-  /** Answer is the spirit's own name (personal to each haunting). */
   answersFromSpiritName?: boolean;
-  interaction?: string;
+  choices?: string[];
   clue: { title: string; body: string };
   hint?: string;
   line: Line;
-  folkloreId?: string;
-  radioBand?: { frequency: number; message: string };
-  ritual?: { knocks: number };
+  revealOnSolve?: { title: string; body: string };
 }
-const PUZZLE_LIBRARY = library.puzzles as PuzzleTemplate[];
-
-export const LIBRARY = library;
+interface PuzzleTemplate {
+  id: string;
+  name: string;
+  blurb: string;
+  folkloreId?: string;
+  steps: Step[];
+}
+const PUZZLES = library.puzzles as PuzzleTemplate[];
+export const LIBRARY = { ...library, puzzles: PUZZLES };
 
 export function buildExperience(d: ArchitectDraft, uniqueSuffix: string): BuildResult {
   const notes: string[] = [];
@@ -69,21 +65,29 @@ export function buildExperience(d: ArchitectDraft, uniqueSuffix: string): BuildR
   if (roles.length === 0) notes.push("Choose at least one vessel.");
 
   const picked = d.puzzles
-    .map((id) => PUZZLE_LIBRARY.find((p) => p.id === id))
+    .map((id) => PUZZLES.find((p) => p.id === id))
     .filter((p): p is PuzzleTemplate => !!p)
     .filter((p) => {
-      const ok = roles.includes(p.role as Role);
-      if (!ok) notes.push(`"${p.name}" needs a ${p.role}, which isn't in this haunting. It was left out.`);
-      return ok;
+      const missing = [...new Set(p.steps.map((s) => s.role))].filter((r) => !roles.includes(r));
+      if (missing.length) notes.push(`"${p.name}" needs a ${missing.join(" and a ")}, which isn't in this haunting. It was left out.`);
+      return missing.length === 0;
     });
-  if (picked.length === 0) notes.push("Add at least one puzzle whose vessel you have.");
+  if (picked.length === 0) notes.push("Add at least one puzzle whose vessels you have.");
 
   const fill = (s: string) => s.replaceAll("{spirit}", spirit);
-  const compat = (first: Role): Role[] => [first, ...roles.filter((r) => r !== first)];
+  const compat = (first: VesselRole): VesselRole[] => [first, ...roles.filter((r) => r !== first)];
+  const showHints = d.difficulty !== "Fiendish";
+  const hintInClue = d.difficulty === "Gentle";
+
+  const scenes: Experience["scenes"] = [];
+  const nodes: Experience["nodes"] = [];
+  const puzzles: Experience["puzzles"] = [];
+  const clues: Experience["clues"] = [];
   const dialogues: Experience["dialogues"] = [];
+  const folkloreIds = new Set<string>();
+
   const say = (id: string, line: Line) => {
-    // One variant per mood x intensity, so selection never misses (integration request #6).
-    // Every builder line carries an instruction or the ending, so all are essential text.
+    // One variant per mood x intensity; every builder line is an instruction or the ending (essential).
     dialogues.push({
       id,
       essential: true,
@@ -95,68 +99,59 @@ export function buildExperience(d: ArchitectDraft, uniqueSuffix: string): BuildR
     return { type: "say" as const, dialogueId: id };
   };
 
-  const scenes: Experience["scenes"] = [];
-  const nodes: Experience["nodes"] = [];
-  const puzzles: Experience["puzzles"] = [];
-  const clues: Experience["clues"] = [];
-  const folkloreIds = new Set<string>();
-  const meta: ExperienceMeta = {
-    experienceId: "",
-    title: d.title.trim() || `The ${theme.name}`,
-    synopsis: theme.blurb,
-    minutes: d.minutes,
-    puzzles: {},
-    radioBands: [],
-    ambient: { knock: "[a knock on wood]", migrate: "[a rush of cold air]", radio: "[the radio crackles]", lost: "[a screen goes dark]" },
-  };
-
-  const startRole: Role = roles[0] ?? "portrait";
   const hasPortrait = roles.includes("portrait");
   const intro = say("d-intro", theme.intro);
-
-  // Optional awakening node: knock on the portrait to begin.
   if (hasPortrait) {
     scenes.push({ id: "s-start", compatibleRoles: compat("portrait") });
     nodes.push({ id: "n-start", sceneId: "s-start", onEnter: [intro], activePuzzleIds: [], edges: [] });
   }
 
-  picked.forEach((p, i) => {
-    const role = p.role as Role;
-    const sceneId = `s-${i + 1}`;
-    const nodeId = `n-${i + 1}`;
-    const clueId = `c-${i + 1}`;
-    scenes.push({ id: sceneId, compatibleRoles: compat(role) });
-    const hint = d.difficulty === "Gentle" && p.hint ? ` (${p.hint})` : "";
-    clues.push({ id: clueId, essential: true, title: p.clue.title, body: fill(`${p.clue.body}${hint}`) });
-    if (p.radioBand) meta.radioBands.push({ frequency: p.radioBand.frequency, interaction: p.interaction ?? "tuned", message: fill(p.radioBand.message) });
+  // Flatten templates into numbered steps; each step is one scene + node.
+  const steps = picked.flatMap((p) => p.steps.map((s, i) => ({ s, tpl: p, last: i === p.steps.length - 1 })));
+  steps.forEach(({ s, tpl, last }, i) => {
+    const n = i + 1;
+    const nodeId = `n-${n}`;
+    const sceneId = `s-${n}`;
+    const next = n < steps.length ? `n-${n + 1}` : "n-end";
+    scenes.push({ id: sceneId, compatibleRoles: compat(s.role) });
+    clues.push({ id: `c-${n}`, role: s.role, essential: true, title: s.clue.title, body: fill(`${s.clue.body}${hintInClue && s.hint ? ` (${s.hint})` : ""}`) });
 
     const onEnter: Experience["nodes"][number]["onEnter"] = [];
     if (!hasPortrait && i === 0) onEnter.push(intro);
-    onEnter.push({ type: "migrateToRole", role }, say(`d-p${i + 1}`, p.line), { type: "unlockClue", clueId });
+    onEnter.push({ type: "migrateToRole", role: s.role }, say(`d-${n}`, s.line), { type: "unlockClue", clueId: `c-${n}` });
 
-    const next = i + 1 < picked.length ? `n-${i + 2}` : "n-end";
-    if (p.kind === "answer") {
-      const puzzleId = `p-${i + 1}`;
-      const onSolve: Experience["puzzles"][number]["onSolve"] = [{ type: "adjustTrust", delta: 10 }];
-      if (p.folkloreId) {
-        onSolve.push({ type: "unlockFolklore", folkloreId: p.folkloreId });
-        folkloreIds.add(p.folkloreId);
-      }
-      const answers = p.answersFromSpiritName ? [spirit.toLowerCase(), spirit.split(/\s+/)[0]!.toLowerCase()] : (p.answers ?? []);
-      puzzles.push({ id: puzzleId, prompt: fill(p.prompt), acceptedAnswers: [...new Set(answers)], onSolve });
-      meta.puzzles[puzzleId] = { role, prompt: fill(p.prompt), inputLabel: p.inputLabel ?? "Your answer" };
-      nodes.push({ id: nodeId, sceneId, onEnter, activePuzzleIds: [puzzleId], edges: [{ trigger: { type: "puzzleSolved", puzzleId }, targetNodeId: next }] });
-    } else {
-      const kind = p.interaction ?? "touch";
-      if (p.ritual) meta.ritual = { role: "portrait", knocks: p.ritual.knocks, interaction: kind };
-      nodes.push({ id: nodeId, sceneId, onEnter, activePuzzleIds: [], edges: [{ trigger: { type: "interaction", kind, role }, targetNodeId: next }] });
+    if (s.trigger) {
+      nodes.push({ id: nodeId, sceneId, onEnter, activePuzzleIds: [], edges: [{ trigger: { type: "interaction", kind: s.trigger, role: s.role }, targetNodeId: next }] });
+      return;
     }
+    const puzzleId = `p-${n}`;
+    const onSolve: Experience["puzzles"][number]["onSolve"] = [{ type: "adjustTrust", delta: 10 }];
+    if (s.revealOnSolve) {
+      clues.push({ id: `c-${n}-reveal`, role: s.role, essential: true, title: s.revealOnSolve.title, body: fill(s.revealOnSolve.body) });
+      onSolve.push({ type: "unlockClue", clueId: `c-${n}-reveal` });
+    }
+    if (last && tpl.folkloreId) {
+      onSolve.push({ type: "unlockFolklore", folkloreId: tpl.folkloreId });
+      folkloreIds.add(tpl.folkloreId);
+    }
+    const answers = s.answersFromSpiritName ? [spirit, spirit.split(/\s+/)[0]!] : (s.answers ?? []);
+    puzzles.push({
+      id: puzzleId,
+      prompt: fill(s.prompt ?? "Answer the spirit."),
+      role: s.role,
+      interaction: s.interaction ?? "text",
+      ...(showHints && s.hint ? { hint: fill(s.hint) } : {}),
+      ...(s.choices ? { choices: s.choices } : {}),
+      acceptedAnswers: [...new Set(answers)],
+      onSolve,
+    });
+    nodes.push({ id: nodeId, sceneId, onEnter, activePuzzleIds: [puzzleId], edges: [{ trigger: { type: "puzzleSolved", puzzleId }, targetNodeId: next }] });
   });
 
-  if (hasPortrait && nodes[0]) nodes[0].edges.push({ trigger: { type: "interaction", kind: "knock", role: "portrait" }, targetNodeId: picked.length ? "n-1" : "n-end" });
+  if (hasPortrait) nodes[0]!.edges.push({ trigger: { type: "interaction", kind: "knock", role: "portrait" }, targetNodeId: steps.length ? "n-1" : "n-end" });
 
-  // Ending: release, unlock the theme's folklore page, end everywhere.
   folkloreIds.add(theme.folkloreId);
+  const startRole = roles[0] ?? "portrait";
   scenes.push({ id: "s-end", compatibleRoles: compat(startRole) });
   nodes.push({
     id: "n-end",
@@ -166,10 +161,11 @@ export function buildExperience(d: ArchitectDraft, uniqueSuffix: string): BuildR
     edges: [],
   });
 
-  const id = `custom-${slug(meta.title)}-${uniqueSuffix}`.slice(0, 64);
-  meta.experienceId = id;
-  const experience: Experience = {
-    id,
+  const title = (d.title.trim() || `The ${theme.name}`).slice(0, 80);
+  const candidate = {
+    id: `custom-${slug(title)}-${uniqueSuffix}`.slice(0, 64),
+    title,
+    synopsis: `${theme.blurb} A ${d.difficulty.toLowerCase()} haunting of about ${d.minutes} minutes starring ${spirit}.`.slice(0, 300),
     spiritName: spirit,
     initialMood: temperament.initialMood as Mood,
     startSceneId: nodes[0]!.sceneId,
@@ -181,9 +177,12 @@ export function buildExperience(d: ArchitectDraft, uniqueSuffix: string): BuildR
     dialogues,
     folklore: folklore.entries
       .filter((f) => folkloreIds.has(f.id))
-      .map((f) => ({ id: f.id, title: f.title, source: f.sources[0]?.label ?? "Wikipedia, \"Halloween\"" })),
+      .map((f) => ({ id: f.id, title: f.title, source: f.sources[0]?.label ?? 'Wikipedia, "Halloween"' })),
   };
-  return { experience, meta, notes };
+
+  const parsed = ExperienceSchema.safeParse(candidate);
+  if (!parsed.success) return { ok: false, issues: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`), notes };
+  return { ok: true, experience: parsed.data, notes };
 }
 
 function slug(s: string) {

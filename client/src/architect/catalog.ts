@@ -1,20 +1,21 @@
 /**
- * Haunt Architect options, read from the real template library (content/templates/library.json).
- * The same library feeds the builder, so what the form offers is exactly what can be built.
+ * Haunt Architect options, read from the real template library (content/templates/library.json) via the
+ * builder, so what the form offers is exactly what can be built.
  */
-import library from "../../../content/templates/library.json";
+import { LIBRARY } from "../live/architect/buildExperience.ts";
 import type { GhostMood } from "../spirit/view.ts";
 
-export const THEMES = library.themes.map(({ id, name, blurb }) => ({ id, name, blurb }));
+export const THEMES = LIBRARY.themes.map(({ id, name, blurb }) => ({ id, name, blurb }));
 
-export const TEMPERAMENTS = library.temperaments.map(({ id, name, initialMood }) => ({ id, name, mood: initialMood as GhostMood }));
+export const TEMPERAMENTS = LIBRARY.temperaments.map(({ id, name, initialMood }) => ({ id, name, mood: initialMood as GhostMood }));
 
-export const PUZZLES = library.puzzles.map((p) => ({
+export const PUZZLES = LIBRARY.puzzles.map((p) => ({
   id: p.id,
   name: p.name,
   blurb: p.blurb,
-  needs: [p.role] as string[],
-  folklore: "folkloreId" in p && !!p.folkloreId,
+  needs: [...new Set(p.steps.map((s) => s.role))] as string[],
+  folklore: !!p.folkloreId,
+  kinds: [...new Set(p.steps.map((s) => (s.trigger ? "knock ritual" : s.interaction === "dial" ? "radio dial" : s.interaction === "choice" ? "multiple choice" : "typed answer")))],
 }));
 
 export const VESSEL_TYPES = [

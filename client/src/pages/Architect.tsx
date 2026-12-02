@@ -1,10 +1,17 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import type { VesselRole } from "@poltergeist/shared";
 import { Check, ChevronLeft, ChevronRight, ScrollText } from "lucide-react";
 import { Ornament } from "../design/Ornament.tsx";
 import { Ghost } from "../spirit/Ghost.tsx";
 import type { GhostMood } from "../spirit/view.ts";
 // Options come from content/templates/library.json (the same library the builder uses).
 import { DIFFICULTIES, DURATIONS, PUZZLES, TEMPERAMENTS, THEMES, VESSEL_TYPES } from "../architect/catalog.ts";
+import { StoryGraph } from "../architect/StoryGraph.tsx";
+import { buildExperience } from "../live/architect/buildExperience.ts";
+import { toGraph } from "../live/architect/toGraph.ts";
+import { useEngineAvailable } from "../live/useEngineAvailable.ts";
+import { useHostSession } from "../live/useHostSession.ts";
 import "./architect.css";
 
 const STEPS = [
@@ -22,8 +29,8 @@ interface Draft {
   duration: number;
   spiritName: string;
   temperament: string;
-  vessels: string[];
-  difficulty: string;
+  vessels: VesselRole[];
+  difficulty: "Gentle" | "Tricky" | "Fiendish";
   intensity: "friendly" | "haunted";
   puzzles: string[];
 }
@@ -45,7 +52,25 @@ export function Architect() {
   const [d, setD] = useState<Draft>(INITIAL);
   const set = (patch: Partial<Draft>) => setD((x) => ({ ...x, ...patch }));
   const toggle = (key: "vessels" | "puzzles", id: string) =>
-    setD((x) => ({ ...x, [key]: x[key].includes(id) ? x[key].filter((v) => v !== id) : [...x[key], id] }));
+    setD((x) => {
+      const list = x[key] as string[];
+      return { ...x, [key]: list.includes(id) ? list.filter((v) => v !== id) : [...list, id] };
+    });
+
+  // The real build: a complete Experience validated by the shared ExperienceSchema.
+  const [suffix] = useState(() => Math.random().toString(36).slice(2, 8));
+  const result = useMemo(
+    () => buildExperience({ title: d.title, theme: d.theme, minutes: d.duration, spiritName: d.spiritName, temperament: d.temperament, vessels: d.vessels, difficulty: d.difficulty, puzzles: d.puzzles }, suffix),
+    [d, suffix],
+  );
+  const engine = useEngineAvailable();
+  const host = useHostSession(null);
+  const navigate = useNavigate();
+  const summon = async () => {
+    if (!result.ok) return;
+    const c = await host.create({ experience: result.experience, intensity: d.intensity });
+    if (c) navigate(`/host/${c.sessionId}`);
+  };
 
   const mood: GhostMood = TEMPERAMENTS.find((t) => t.id === d.temperament)?.mood ?? "curious";
   const theme = THEMES.find((t) => t.id === d.theme);
@@ -58,7 +83,7 @@ export function Architect() {
         <h1 className="display page-head__title">Design a haunting</h1>
         <div className="page-head__row">
           <span className="pill">Built from templates</span>
-          <span className="pill pill--preview">Preview layout: the compiler is not connected yet</span>
+          <span className="pill">Checked against the engine schema</span>
         </div>
       </header>
 
@@ -162,7 +187,7 @@ export function Architect() {
                   <legend className="field__label">Difficulty</legend>
                   <div className="seg">
                     {DIFFICULTIES.map((x) => (
-                      <button key={x} type="button" aria-pressed={d.difficulty === x} className={d.difficulty === x ? "is-on" : ""} onClick={() => set({ difficulty: x })}>
+                      <button key={x} type="button" aria-pressed={d.difficulty === x} className={d.difficulty === x ? "is-on" : ""} onClick={() => set({ difficulty: x as Draft["difficulty"] })}>
                         {x}
                       </button>
                     ))}
@@ -184,7 +209,7 @@ export function Architect() {
                 <legend className="field__label">Puzzles</legend>
                 <ul className="puzzle-list">
                   {PUZZLES.map((p) => {
-                    const missing = p.needs.filter((n) => !d.vessels.includes(n));
+                    const missing = p.needs.filter((n) => !(d.vessels as string[]).includes(n));
                     return (
                       <li key={p.id}>
                         <label className={`puzzle ${d.puzzles.includes(p.id) ? "is-on" : ""}`}>
@@ -196,6 +221,11 @@ export function Architect() {
                               {p.needs.map((n) => (
                                 <span key={n} className={`pill ${missing.includes(n) ? "pill--dread" : ""}`}>
                                   needs {n}
+                                </span>
+                              ))}
+                              {p.kinds.map((k) => (
+                                <span key={k} className="pill">
+                                  {k}
                                 </span>
                               ))}
                               {p.folklore && <span className="pill">unlocks a Grimoire page</span>}
@@ -216,31 +246,60 @@ export function Architect() {
                 <div className="inspect__seal" aria-hidden="true">
                   <ScrollText size={28} />
                 </div>
-                <h3>The ritual inspection</h3>
+                <h3>{result.ok ? "Your ritual is stable" : "The ritual will not hold"}</h3>
                 <p className="muted">
-                  The Haunt Compiler will check this haunting before it can run: every scene is reachable, every clue appears before the puzzle that needs it, every
-                  vessel it mentions exists or has a fallback, and nothing is sound-only.
+                  Built from templates (not AI) and checked against the engine's experience schema: required fields, puzzle types and placement. The graph shows the
+                  path from awakening to release.
                 </p>
-                <div className="inspect__rows" aria-label="Inspection results (not yet available)">
-                  {["Structure", "Reachable ending", "Clues before puzzles", "Vessels and fallbacks", "Accessibility"].map((r) => (
-                    <div key={r} className="inspect__row">
-                      <span>{r}</span>
-                      <span className="inspect__pending">awaiting compiler</span>
+                {result.notes.map((n) => (
+                  <p key={n} className="inspect__note">
+                    {n}
+                  </p>
+                ))}
+                {result.ok ? (
+                  <div className="inspect__rows" aria-label="Inspection results">
+                    <div className="inspect__row">
+                      <span>Story steps</span>
+                      <span>{result.experience.nodes.length}</span>
                     </div>
-                  ))}
-                </div>
+                    <div className="inspect__row">
+                      <span>Puzzles</span>
+                      <span>{result.experience.puzzles.map((p) => `${p.interaction} on ${p.role}`).join(", ") || "none"}</span>
+                    </div>
+                    <div className="inspect__row">
+                      <span>Clues</span>
+                      <span>{result.experience.clues.length}</span>
+                    </div>
+                    <div className="inspect__row">
+                      <span>Grimoire pages</span>
+                      <span>{result.experience.folklore.map((f) => f.title).join(", ")}</span>
+                    </div>
+                    <div className="inspect__row">
+                      <span>Lines (each in Friendly and Haunted)</span>
+                      <span>{result.experience.dialogues.length}</span>
+                    </div>
+                  </div>
+                ) : (
+                  <ul className="inspect__issues">
+                    {result.issues.slice(0, 6).map((i) => (
+                      <li key={i}>{i}</li>
+                    ))}
+                  </ul>
+                )}
                 <div className="inspect__actions">
-                  <button type="button" className="btn" disabled>
-                    Inspect the ritual
-                  </button>
-                  <button type="button" className="btn btn--primary" disabled>
-                    Summon
+                  <button type="button" className="btn btn--primary" disabled={!result.ok || result.experience.nodes.length < 2 || engine !== true || host.creating} onClick={summon}>
+                    {host.creating ? "Summoning…" : "Summon"}
                   </button>
                 </div>
+                <p className="inspect__note" role="status">
+                  {engine === false && "The live engine isn't running here yet, so this haunting can't be summoned. The document above is real and complete."}
+                  {engine === null && "Checking for the live engine…"}
+                  {host.createError && `The engine refused it: ${host.createError.message}`}
+                </p>
               </div>
               <figure className="inspect__graph">
-                <GraphSilhouette />
-                <figcaption className="muted">The story graph appears here after inspection.</figcaption>
+                {result.ok ? <StoryGraph {...toGraph(result.experience)} /> : <GraphSilhouette />}
+                <figcaption className="muted">{result.ok ? `${result.experience.title}: ${result.experience.synopsis ?? ""}` : "Fix the issues to see the story graph."}</figcaption>
               </figure>
             </div>
           )}

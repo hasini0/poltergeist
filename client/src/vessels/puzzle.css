@@ -12,3 +12,7 @@
 .clue-list li.is-locked { border-left-color: var(--line); color: var(--ivory-dim); }
 
 .ambient-caption { font-size: 0.8rem; letter-spacing: 0.06em; color: var(--ivory-dim); text-align: center; min-height: 1.2em; margin: 0; }
+.puzzle-card__choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.5rem; }
+.puzzle-card__elsewhere { margin: 0; font-size: 0.8rem; letter-spacing: 0.06em; color: var(--spectral-soft); }
+.puzzle-card__hint-btn { justify-self: start; }
+.puzzle-card__hint { margin: 0; font-family: var(--font-serif); font-style: italic; color: var(--gold); }

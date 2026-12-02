@@ -6,6 +6,14 @@ Claude does not edit `shared/` or `server/src/{sessions,sockets}`.
 
 Priority key: **P0** blocks the laptop→phone migration milestone · **P1** blocks playing a story end to end · **P2** nice to have.
 
+## Status after Kiro's shared code landed (Tasks 1–3.1, checked Dec 3 in shared/src)
+- ✅ Resolved in code: `title`/`synopsis` (experience + views), puzzle `role`/`interaction`/`choices`/`hint`/`status`,
+  `lastSaid.lines` (both intensities, resolved server-side), `eventGuard` with `eventId` (apply/hold/drop),
+  `createSessionState`, `normalizeAnswer`, inline-only `CreatePayload`.
+- ⬜ Still needed for the Local Fallback: exported `reduce`, `projectForVessel`/`projectForHost`, `validateExperience`.
+- ⬜ `ClueViewSchema` has no `role`, so clue placement in content is not visible to clients (all clues show everywhere).
+- ⬜ Socket server + `attachRealtime` line in `server/src/index.ts` (Kiro) — the only blocker for live play.
+
 ## Status after Kiro's design update (checked Dec 3, design.md + tasks.md)
 - ✅ #1 partly: views now carry `latestDialogue { dialogueId, variantId, text, essential }`. **Open:** is `text`
   resolved for *this vessel's* effective intensity, or the session default? Per-viewer Friendly/Haunted

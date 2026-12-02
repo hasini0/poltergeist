@@ -20,3 +20,16 @@ Open http://localhost:5173. Phones on the same Wi-Fi can use the Network URL Vit
 `content/` experiences and folklore · `.kiro/` Kiro specs, steering, hooks · `docs/` plans and write-ups
 
 License: MIT
+
+## Known limitations (honest list)
+- **Puzzle answers are not secret in the browser.** The server's snapshots never send answers, but the two
+  built-in stories and any story made in the Haunt Architect are full documents bundled into (or built in)
+  the client, so their answers can be read by inspecting the page. Fine for a party game; not a security boundary.
+- Sessions live in server memory. A server restart (or the free host going to sleep) ends live hauntings.
+- The in-browser "Local fallback" (no network) is not available yet.
+
+## Content checks
+```bash
+npm run validate:content   # built-in stories against the shared ExperienceSchema
+npm run check:architect    # ~100 generated stories: schema + every step completable + reachable ending
+```

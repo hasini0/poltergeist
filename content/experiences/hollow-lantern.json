@@ -1,5 +1,7 @@
 {
   "id": "hollow-lantern",
+  "title": "The Curse of the Hollow Lantern",
+  "synopsis": "A spirit trapped in a portrait for a century. A lantern that remembers her name. Help her find the way home before Halloween night ends.",
   "spiritName": "Eleanor Hollow",
   "initialMood": "curious",
   "startSceneId": "s-awakening",
@@ -107,13 +109,14 @@
           "clueId": "c-frequency"
         }
       ],
-      "activePuzzleIds": [],
+      "activePuzzleIds": [
+        "p-frequency"
+      ],
       "edges": [
         {
           "trigger": {
-            "type": "interaction",
-            "kind": "tuned",
-            "role": "radio"
+            "type": "puzzleSolved",
+            "puzzleId": "p-frequency"
           },
           "targetNodeId": "n-heard"
         }
@@ -197,16 +200,19 @@
   "puzzles": [
     {
       "id": "p-lantern",
-      "prompt": "Answer the lantern's riddle shown in your clues.",
+      "prompt": "Answer the lantern's riddle in your clues: what am I?",
+      "role": "detector",
+      "interaction": "text",
+      "hint": "It is carved every Halloween.",
       "acceptedAnswers": [
         "jack-o'-lantern",
         "jack o lantern",
-        "jack-o-lantern",
-        "jack o' lantern",
-        "jackolantern",
         "a jack-o'-lantern",
         "a jack o lantern",
-        "lantern"
+        "lantern",
+        "pumpkin",
+        "a pumpkin",
+        "carved pumpkin"
       ],
       "onSolve": [
         {
@@ -224,8 +230,27 @@
       ]
     },
     {
+      "id": "p-frequency",
+      "prompt": "Tune the radio to the frequency in your clues and lock it in.",
+      "role": "radio",
+      "interaction": "dial",
+      "hint": "The clue gives the exact number.",
+      "acceptedAnswers": [
+        "93.1"
+      ],
+      "onSolve": [
+        {
+          "type": "adjustEnergy",
+          "delta": 10
+        }
+      ]
+    },
+    {
       "id": "p-name",
       "prompt": "Who is speaking through the static? Say her name.",
+      "role": "radio",
+      "interaction": "text",
+      "hint": "Read the broken transmission.",
       "acceptedAnswers": [
         "eleanor",
         "eleanor hollow",
@@ -250,24 +275,28 @@
   "clues": [
     {
       "id": "c-riddle",
+      "role": "detector",
       "essential": true,
       "title": "The lantern's riddle",
       "body": "Carved with a face, lit from within, I keep wandering souls from coming in. What am I?"
     },
     {
       "id": "c-frequency",
+      "role": "radio",
       "essential": true,
       "title": "A voice on the dial",
-      "body": "She still drifts on the radio, somewhere near 93 on the dial."
+      "body": "She still drifts on the radio at 93.1 on the dial."
     },
     {
       "id": "c-transmission",
+      "role": "radio",
       "essential": true,
       "title": "The broken transmission",
       "body": "…this is Eleanor… Eleanor Hollow… say my name and I can rest…"
     },
     {
       "id": "c-ritual",
+      "role": "portrait",
       "essential": true,
       "title": "The final ritual",
       "body": "Knock three times on the portrait while the lantern burns."

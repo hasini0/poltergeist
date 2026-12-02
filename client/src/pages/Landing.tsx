@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { QRCodeSVG } from "qrcode.react";
 import { Captions, Eye, Ear, MonitorSmartphone, ShieldCheck, Sparkles } from "lucide-react";
 import { Candle } from "../design/Candle.tsx";
 import { DeviceShell } from "../design/DeviceShell.tsx";
@@ -16,6 +15,8 @@ import { usePreviewHaunting } from "../preview/usePreviewHaunting.ts";
 import { PREVIEW_LINES, PREVIEW_RADIO_BANDS, PREVIEW_SPIRIT } from "../preview/previewData.ts";
 import { useIsPhone } from "../design/useIsPhone.ts";
 import { PhoneJoinPanel } from "./PhoneJoinPanel.tsx";
+import { LivePossessionStage } from "../live/LivePossessionStage.tsx";
+import { useEngineAvailable } from "../live/useEngineAvailable.ts";
 import "./landing.css";
 
 const STAGE = ["portrait", "phone"];
@@ -40,11 +41,13 @@ export function Landing() {
 
 function Hero() {
   const isPhone = useIsPhone();
+  const engine = useEngineAvailable();
+  const [livePossible, setLivePossible] = useState(true);
+  const live = engine === true && livePossible && !isPhone;
   const [phonePanel, setPhonePanel] = useState(false);
   const h = usePreviewHaunting({ vessels: STAGE, initial: "portrait" });
   const [offered, setOffered] = useState(false);
   const onPhone = h.ghostAt === "phone" || h.presence.phone === "arriving";
-  const joinUrl = typeof window !== "undefined" ? `${window.location.origin}/join` : "/join";
 
   const possess = () => {
     // A phone can't scan its own screen: offer the join flow instead.
@@ -68,21 +71,32 @@ function Hero() {
             and comes back when you switch one off.
           </p>
           <div className="hero__ctas">
-            <button type="button" className="btn btn--primary hero__possess" onClick={possess} disabled={h.phase !== "idle"}>
-              <Sparkles size={18} aria-hidden="true" />
-              {onPhone ? "Release my phone" : "Possess my phone"}
-            </button>
+            {!live && (
+              <button type="button" className="btn btn--primary hero__possess" onClick={possess} disabled={h.phase !== "idle"}>
+                <Sparkles size={18} aria-hidden="true" />
+                {isPhone ? "Possess my phone" : onPhone ? "Release my phone" : "Possess my phone"}
+              </button>
+            )}
             <Link to="/architect" className="btn">
               Create a haunting
             </Link>
+            <Link to="/demo" className="btn btn--quiet">
+              One-laptop demo
+            </Link>
           </div>
           {phonePanel && <PhoneJoinPanel onClose={() => setPhonePanel(false)} />}
-          <p className="hero__note">
-            <span className="pill pill--preview">Preview</span> The animation runs on this page for now. Live pairing with your real phone switches on when the Soul Engine is connected.
-          </p>
+          {!live && !isPhone && (
+            <p className="hero__note">
+              <span className="pill pill--preview">Preview</span>
+              {engine === null ? "Checking for the live engine…" : "The live engine isn't running here, so this is an animation on one page. With the engine, your real phone joins by QR code."}
+            </p>
+          )}
         </div>
 
-        <div className="hero__stage" aria-label="Possession stage">
+        {live ? (
+          <LivePossessionStage onUnavailable={() => setLivePossible(false)} />
+        ) : (
+        <div className="hero__stage" aria-label="Possession stage (preview)">
           <div className="hero__laptop">
             <DeviceShell kind="laptop" ref={h.register("portrait")} label="Laptop · Haunted Portrait">
               <HauntedPortrait
@@ -107,11 +121,8 @@ function Hero() {
               />
               {!offered && !isPhone && (
                 <div className="hero__qr">
-                  <p className="hero__qr-title">Offer your phone</p>
-                  <div className="hero__qr-code">
-                    <QRCodeSVG value={joinUrl} size={132} bgColor="transparent" fgColor="#e7e0d4" level="M" />
-                  </div>
-                  <p className="hero__qr-hint">Scan to become a vessel</p>
+                  <p className="hero__qr-title">Your phone</p>
+                  <p className="hero__qr-hint">Press “Possess my phone” to watch the spirit jump here.</p>
                 </div>
               )}
             </DeviceShell>
@@ -122,6 +133,7 @@ function Hero() {
             <Candle height={86} flicker={2.6} />
           </div>
         </div>
+        )}
       </div>
       <a href="#how" className="hero__scroll">
         Descend

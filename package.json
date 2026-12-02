@@ -2,7 +2,7 @@
   "name": "poltergeist",
   "private": true,
   "type": "module",
-  "description": "POLTERGEIST — The Haunt Engine. Don't build a haunted house. Possess one.",
+  "description": "POLTERGEIST \u2014 The Haunt Engine. Don't build a haunted house. Possess one.",
   "license": "MIT",
   "engines": {
     "node": ">=20"
@@ -18,7 +18,9 @@
     "start": "npm run start -w server",
     "test": "vitest run --passWithNoTests",
     "test:watch": "vitest",
-    "typecheck": "npm run typecheck --workspaces --if-present"
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "validate:content": "tsx scripts/validate-content.ts",
+    "check:architect": "tsx scripts/check-architect.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",

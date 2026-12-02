@@ -6,12 +6,11 @@ import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
 import { Copy, Pause, Play, Power, RotateCcw, Square } from "lucide-react";
-import type { DomainEvent, HostView } from "@poltergeist/shared";
+import type { DomainEvent } from "@poltergeist/shared";
 import { StateScreen } from "../design/StateScreen.tsx";
 import { Ghost } from "../spirit/Ghost.tsx";
 import { ClueList } from "../vessels/ClueList.tsx";
 import { hostStore, joinUrl } from "./credentials.ts";
-import { builtIn } from "./story.ts";
 import { ghostMoodOf } from "./useSpiritPresence.ts";
 import { useHostSession } from "./useHostSession.ts";
 import "../pages/control.css";
@@ -20,16 +19,11 @@ export function LiveControlRoom() {
   const { sessionId = "" } = useParams();
   const saved = hostStore.load(sessionId);
   const host = useHostSession(saved);
-  const hv = host.link.view as HostView | null;
+  const hv = host.link.view;
   const [copied, setCopied] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const story = builtIn(saved?.experienceId);
 
-  const invite = useMemo(() => {
-    if (!saved) return "";
-    const url = joinUrl(saved.joinPath);
-    return story ? `${url}${url.includes("?") ? "&" : "?"}exp=${story.meta.experienceId}` : url;
-  }, [saved, story]);
+  const invite = useMemo(() => (saved ? joinUrl(saved.joinPath) : ""), [saved]);
 
   const summon = (
     <Link to="/architect" className="btn">
@@ -51,7 +45,7 @@ export function LiveControlRoom() {
       <header className="page-head control__head">
         <div>
           <p className="eyebrow">Haunt Control</p>
-          <h1 className="display page-head__title">{story?.meta.title ?? hv.spirit.name}</h1>
+          <h1 className="display page-head__title">{hv.title}</h1>
           <div className="page-head__row">
             <span className={`pill ${host.link.status === "live" ? "pill--live" : "pill--dread"}`}>{host.link.status === "live" ? "Live" : "Reconnecting…"}</span>
             <span className="pill">Phase: {hv.phase}{hv.pauseReason === "noCompatibleVessel" ? " (no vessel available)" : ""}</span>

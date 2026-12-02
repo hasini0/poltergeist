@@ -7,12 +7,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Power, RotateCcw, Sparkles } from "lucide-react";
-import type { HostView, VesselRole, VesselView } from "@poltergeist/shared";
+import type { VesselRole } from "@poltergeist/shared";
 import { DeviceShell, type DeviceKind } from "../design/DeviceShell.tsx";
 import { usePrefs } from "../prefs/PrefsContext.tsx";
 import { launchSpiritTrail } from "../spirit/spiritTrail.ts";
 import { VesselSevered } from "../vessels/VesselSevered.tsx";
 import { BUILT_INS } from "./story.ts";
+import { useEngineAvailable } from "./useEngineAvailable.ts";
 import { useHostSession } from "./useHostSession.ts";
 import { useVesselSession } from "./useVesselSession.ts";
 import { LiveVessel } from "./VesselScreen.tsx";
@@ -26,17 +27,17 @@ const SLOTS: { slot: string; role: VesselRole; device: DeviceKind; label: string
 
 export function VirtualDemo() {
   const { intensity, reducedMotion } = usePrefs();
-  const [storyId, setStoryId] = useState<keyof typeof BUILT_INS>("hollow-lantern");
+  const [storyId, setStoryId] = useState<string>("hollow-lantern");
   const story = BUILT_INS[storyId]!;
   const host = useHostSession(null);
-  const hv = host.link.view as HostView | null;
+  const hv = host.link.view;
   const creds = host.creds;
 
   const vessels = SLOTS.map((s) =>
     // eslint-disable-next-line react-hooks/rules-of-hooks -- fixed-length list, stable order
     useVesselSession({ sessionId: creds?.sessionId ?? null, joinToken: creds?.joinToken ?? null, virtual: true, slot: `${s.slot}-${creds?.sessionId ?? ""}`, consented: !!creds }),
   );
-  const ids = vessels.map((v) => (v.link.view as VesselView | null)?.selfVesselId ?? null);
+  const ids = vessels.map((v) => v.link.view?.selfVesselId ?? null);
 
   // Host choreography through ordinary admin commands: give each virtual device its role, then start.
   useEffect(() => {
@@ -62,8 +63,9 @@ export function VirtualDemo() {
     [host.link, ids.join("|"), reducedMotion, intensity], // eslint-disable-line react-hooks/exhaustive-deps
   );
 
-  const begin = () => host.create({ experience: story.experience, intensity });
-  const unreachable = host.link.status === "offline" || !!host.createError;
+  const begin = () => host.create({ experience: story, intensity });
+  const engine = useEngineAvailable();
+  const unreachable = engine === false || host.link.status === "offline" || !!host.createError;
 
   return (
     <div className="container lab">
@@ -83,20 +85,20 @@ export function VirtualDemo() {
         <div className="lab__controls panel">
           <label className="lab__group">
             <span className="field__label">Story</span>
-            <select className="input" value={storyId} onChange={(e) => setStoryId(e.target.value as keyof typeof BUILT_INS)}>
+            <select className="input" value={storyId} onChange={(e) => setStoryId(e.target.value)}>
               {Object.entries(BUILT_INS).map(([id, s]) => (
                 <option key={id} value={id}>
-                  {s.meta.title}
+                  {s.title}
                 </option>
               ))}
             </select>
           </label>
-          <button type="button" className="btn btn--primary" onClick={begin} disabled={host.creating}>
+          <button type="button" className="btn btn--primary" onClick={begin} disabled={host.creating || engine !== true}>
             <Sparkles size={16} aria-hidden="true" /> {host.creating ? "Summoning…" : "Begin the haunting"}
           </button>
           {unreachable && (
             <p className="lab__status" role="alert">
-              The engine can't be reached right now. You can still try the <Link to="/lab">visual preview</Link> (no engine).
+              The live engine isn't running here, so the demo can't start. You can still try the <Link to="/lab">visual preview</Link> (animation only, no engine).
             </p>
           )}
         </div>
@@ -104,7 +106,7 @@ export function VirtualDemo() {
 
       {creds && (
         <div className="lab__controls panel" role="group" aria-label="Host controls">
-          <span className="lab__status">{hv ? `${story.meta.title} · ${hv.phase}` : "Connecting…"}</span>
+          <span className="lab__status">{hv ? `${hv.title} · ${hv.phase}` : "Connecting…"}</span>
           {SLOTS.map((s, i) => {
             const v = ids[i] ? hv?.vessels.find((x) => x.vesselId === ids[i]) : undefined;
             if (!v) return null;
@@ -131,11 +133,11 @@ export function VirtualDemo() {
         <div className="lab__stage">
           {SLOTS.map((s, i) => {
             const vs = vessels[i]!;
-            const view = vs.link.view as VesselView | null;
+            const view = vs.link.view;
             return (
               <DeviceShell key={s.slot} kind={s.device} label={s.label} ref={(el) => (frames.current[i] = el)} className={`lab__${s.role === "portrait" ? "laptop" : s.role === "detector" ? "phone" : "tablet"}`}>
                 {view ? (
-                  <LiveVessel view={view} story={story} link={vs.link} actions={vs.actions} embedded />
+                  <LiveVessel view={view} link={vs.link} actions={vs.actions} embedded />
                 ) : (
                   <p className="whisper">Connecting…</p>
                 )}

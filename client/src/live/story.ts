@@ -1,39 +1,30 @@
 /**
- * Client-side lookup of built-in experience content (content/experiences/*.json, Claude-owned).
+ * Built-in experiences and Grimoire pages bundled with the client.
  *
- * The engine views carry the current line (`latestDialogue`) and puzzle prompts (`activePuzzles`).
- * This file adds what the views still lack for built-ins: a title, which vessel shows each puzzle,
- * radio stations, ambient captions, and re-picking a line for this viewer's own Friendly/Haunted choice.
- * Answers are never read here.
+ * Built-ins are parsed with the REAL shared ExperienceSchema at load time (no casts). They are sent inline
+ * with `session:create`, exactly like Architect-made stories, so built-in and custom play identically.
+ *
+ * PRIVACY LIMITATION (documented in README/docs): because these full documents are bundled, their puzzle
+ * answers are visible to anyone who inspects the JavaScript. The server's projections still never send
+ * answers over the network, but for built-ins (and stories built in this browser) answers are not secret.
  */
-import type { Experience, Intensity } from "@poltergeist/shared";
+import { ExperienceSchema, type Experience } from "@poltergeist/shared";
 import hollowLantern from "../../../content/experiences/hollow-lantern.json";
-import hollowLanternMeta from "../../../content/experiences/hollow-lantern.meta.json";
 import masquerade from "../../../content/experiences/masquerade-guest.json";
-import masqueradeMeta from "../../../content/experiences/masquerade-guest.meta.json";
 import folklore from "../../../content/folklore/entries.json";
 
-export interface ExperienceMeta {
-  experienceId: string;
-  title: string;
-  synopsis: string;
-  minutes: number;
-  puzzles: Record<string, { role: "portrait" | "detector" | "radio"; prompt: string; inputLabel: string }>;
-  radioBands: { frequency: number; interaction: string; message: string }[];
-  ritual?: { role: "portrait"; knocks: number; interaction: string };
-  ambient: Record<"knock" | "migrate" | "radio" | "lost", string>;
+function load(raw: unknown, name: string): Experience | null {
+  const r = ExperienceSchema.safeParse(raw);
+  if (!r.success) {
+    console.error(`Built-in experience "${name}" failed schema validation`, r.error.issues);
+    return null;
+  }
+  return r.data;
 }
 
-export interface BuiltIn {
-  experience: Experience;
-  meta: ExperienceMeta;
-}
-
-// The JSON is validated by Kiro's validateExperience before any session uses it (server-side on create).
-export const BUILT_INS: Record<string, BuiltIn> = {
-  "hollow-lantern": { experience: hollowLantern as unknown as Experience, meta: hollowLanternMeta as ExperienceMeta },
-  "masquerade-guest": { experience: masquerade as unknown as Experience, meta: masqueradeMeta as ExperienceMeta },
-};
+export const BUILT_INS: Record<string, Experience> = Object.fromEntries(
+  [load(hollowLantern, "hollow-lantern"), load(masquerade, "masquerade-guest")].filter((e): e is Experience => e !== null).map((e) => [e.id, e]),
+);
 
 export interface FolkloreEntry {
   id: string;
@@ -44,17 +35,3 @@ export interface FolkloreEntry {
   unlockedBy: string | null;
 }
 export const FOLKLORE: FolkloreEntry[] = folklore.entries;
-
-export function builtIn(id: string | null | undefined): BuiltIn | null {
-  return id ? (BUILT_INS[id] ?? null) : null;
-}
-
-/** Pick a dialogue line for this viewer: exact (mood, intensity) → same intensity → first. */
-export function lineFor(story: BuiltIn, dialogueId: string, mood: string, intensity: Intensity, nicknames: Record<string, string>, selfVesselId?: string): string | undefined {
-  const d = story.experience.dialogues.find((x) => x.id === dialogueId);
-  if (!d) return undefined;
-  const v = d.variants.find((x) => x.mood === mood && x.intensity === intensity) ?? d.variants.find((x) => x.intensity === intensity) ?? d.variants[0];
-  if (!v) return undefined;
-  const name = (selfVesselId && nicknames[selfVesselId]) || Object.values(nicknames)[0] || "friend";
-  return v.text.replaceAll("{{nickname}}", name);
-}

@@ -25,3 +25,8 @@
 .vs--embedded { width: 100%; padding: 0; gap: 0.6rem; }
 .vs--embedded .puzzle-card { padding: 0.7rem; }
 .vs--embedded .puzzle-card__prompt { font-size: 1.05rem; }
+.vs__lock { display: grid; justify-items: center; gap: 0.4rem; margin-top: 0.8rem; text-align: center; }
+.vs__lock-prompt { margin: 0; font-family: var(--font-serif); font-size: 1.1rem; }
+.vs__lock-verdict { margin: 0; min-height: 1.2em; font-size: 0.9rem; color: var(--ivory-dim); }
+.vs__line { margin: 0; text-align: center; font-size: 1.15rem; }
+.vs__solved { margin: 0; padding: 0.6rem 0.8rem; border-left: 2px solid #8fbf73; font-size: 0.9rem; color: var(--ivory-dim); }

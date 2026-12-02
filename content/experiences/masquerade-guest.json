@@ -1,5 +1,7 @@
 {
   "id": "masquerade-guest",
+  "title": "The Masquerade Guest",
+  "synopsis": "A Halloween ball where every guest is masked but one. A short haunting about why we dress up and go door to door on All Hallows' Eve.",
   "spiritName": "The Unmasked Guest",
   "initialMood": "suspicious",
   "startSceneId": "s-ballroom",
@@ -152,6 +154,9 @@
     {
       "id": "pm-disguise",
       "prompt": "Why do the living hide their faces tonight? Name what they wear.",
+      "role": "detector",
+      "interaction": "text",
+      "hint": "Children wear one to go trick-or-treating.",
       "acceptedAnswers": [
         "costume",
         "a costume",
@@ -180,7 +185,16 @@
     },
     {
       "id": "pm-souling",
-      "prompt": "What did soulers ask for at the door in return for their prayers?",
+      "prompt": "What did the soulers ask for at the door?",
+      "role": "radio",
+      "interaction": "choice",
+      "hint": "Read the song at the door.",
+      "choices": [
+        "Soul cakes",
+        "Gold coins",
+        "Candles",
+        "Pumpkins"
+      ],
       "acceptedAnswers": [
         "soul cake",
         "soul cakes",
@@ -209,12 +223,14 @@
   "clues": [
     {
       "id": "cm-masks",
+      "role": "detector",
       "essential": true,
       "title": "The guest list",
       "body": "On this one night, the living borrow a face so the dead will not know them. What do they wear?"
     },
     {
       "id": "cm-door",
+      "role": "radio",
       "essential": true,
       "title": "A song at the door",
       "body": "Long ago, on All Souls' night, people went door to door singing for the dead, and were given small spiced cakes named for the souls they prayed for."

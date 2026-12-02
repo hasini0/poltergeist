@@ -33,7 +33,7 @@ Visual layer done (Dec 3), driven by PREVIEW data only (`client/src/preview/`). 
 - ✅ Cold-start "spirits are waking" banner with retry
 - Checked in browser at 1440×900 and 375×812: no console errors, no horizontal scroll; migration, sever→recover, Friendly + reduced motion verified
 - ✅ Per-viewer presentation: every vessel and the ghost take an optional `intensity` prop (falls back to the device setting); styling is scoped so Friendly and Haunted vessels can sit side by side. Mood stays shared; only its look changes. Lab has a Friendly/Haunted switch per virtual device.
-- 🟨 Wire to Kiro's contracts — written in `client/src/live/`, BLOCKED until `shared/` exports exist (excluded from typecheck/bundle meanwhile):
+- ✅ Integrated with Kiro's real shared exports (Dec 3): `client/src/live/` is now type-checked and bundled; live routes `/join/:sessionId`, `/host/:sessionId`, `/demo` enabled. They show an honest "engine is silent" screen until Kiro's socket server is attached. Uses real `snapshotGuard`, `eventGuard` (hold/apply/drop, bounded), `lastSaid.lines`, `activePuzzles` (text/choice/dial, solved status, recovery fallback):
   - typed socket + `useLink` (snapshotGuard, event acceptance, reconnect, severed/expired/denied/offline states, commandIds)
   - `useHostSession` (create inline experience, hostAttach, admin commands) · `useVesselSession` (join / rejoin with stored credentials, slots)
   - `useSpiritPresence` (position from snapshot only; events pick migrate vs recover animation; suspense during grace)
@@ -60,7 +60,7 @@ Visual layer done (Dec 3), driven by PREVIEW data only (`client/src/preview/`). 
 - ✅ (Claude) Architect form options now read from the same library
 - ✅ (Claude) 3 new library puzzles (spirit's own name hidden on the radio, souling, Samhain) so built stories differ in structure, vessels and folklore
 - ✅ (Claude) StoryGraph component + `toGraph(experience)` for the Inspect step
-- ⬜ (Claude) wire Inspect → validateExperience + graph, Summon → session:create (blocked on shared) · ⬜ compiler report UI · ⬜ read-only story graph · ⬜ Summon launches it
+- ✅ (Claude) Inspect builds + validates with the real ExperienceSchema and draws the graph; Summon calls session:create (enabled automatically when the engine responds) · ⬜ compiler report UI · ⬜ read-only story graph · ⬜ Summon launches it
 - ✅ (Claude) *The Masquerade Guest* rewritten: 4 scenes, branching start (knock OR tune), 2 folklore puzzles (guising, souling) on different vessels. Running it needs the engine
 - ⬜ (SHOULD) live AI generation, labelled
 
@@ -69,4 +69,6 @@ Visual layer done (Dec 3), driven by PREVIEW data only (`client/src/preview/`). 
 - ⬜ Phone test on deployed URL · ⬜ README · ⬜ kiro-usage.md · ⬜ video · ⬜ Devpost · ⬜ blog · ⬜ social
 
 ## Known limitations (keep honest)
+- Puzzle answers of built-in and Architect stories are visible in the browser bundle (snapshots never send them).
+- Local fallback waits on Kiro exporting reduce + projections + validateExperience.
 - Sessions live in server memory; a server restart ends live sessions.

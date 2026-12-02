@@ -1,5 +1,5 @@
 /**
- * Host side: create a session (built-in or Architect experience sent inline), then attach as host.
+ * Host side: create a session (built-in or Architect experience, always sent inline), then attach as host.
  * Survives refresh via sessionStorage. Admin commands only; the server enforces the role table.
  */
 import { useCallback, useState } from "react";
@@ -13,15 +13,13 @@ export function useHostSession(initial?: HostCredentials | null) {
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<EngineError | null>(null);
 
-  const link = useLink({
-    expect: "host",
+  const link = useLink("host", {
     enabled: creds !== null,
-    attach: (socket) =>
-      socket.timeout(ACK_TIMEOUT_MS).emitWithAck("session:hostAttach", { sessionId: creds!.sessionId, hostCredential: creds!.hostCredential }),
+    attach: (socket) => socket.timeout(ACK_TIMEOUT_MS).emitWithAck("session:hostAttach", { sessionId: creds!.sessionId, hostCredential: creds!.hostCredential }),
     onDenied: () => creds && hostStore.clear(creds.sessionId),
   });
 
-  /** Create on a short-lived socket, then the link attaches with the returned credential. */
+  /** Create on a short-lived socket; the link then attaches with the returned credential. */
   const create = useCallback(async (payload: CreatePayload) => {
     setCreating(true);
     setCreateError(null);
@@ -37,7 +35,7 @@ export function useHostSession(initial?: HostCredentials | null) {
         hostCredential: ack.hostCredential,
         joinToken: ack.joinToken,
         joinPath: ack.joinPath,
-        experienceId: payload.experience?.id ?? payload.experienceId,
+        experienceId: payload.experience.id,
       };
       hostStore.save(c);
       setCreds(c);

@@ -1,8 +1,5 @@
 {
   "extends": "../tsconfig.base.json",
   "compilerOptions": { "jsx": "react-jsx", "lib": ["ES2022", "DOM", "DOM.Iterable"], "types": ["vite/client"] },
-  "include": ["src"],
-  // TEMPORARY: src/live/ is written against @poltergeist/shared exports that Kiro has not published yet.
-  // Remove this exclude as soon as shared/src/index.ts exports the Soul Engine contract.
-  "exclude": ["src/live"]
+  "include": ["src"]
 }

@@ -1,10 +1,11 @@
 /**
  * LIVE vessel page: what a phone/tablet/laptop shows after scanning the QR (/join/:sessionId?t=…).
- * Everything shown comes from the latest authoritative snapshot; this screen only sends commands.
+ * Everything shown comes from the latest authoritative VesselView; this screen only sends commands.
+ * Built-in and Architect-made stories are handled identically: no client-side story data is used.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import type { DomainEvent, VesselView } from "@poltergeist/shared";
+import type { ActivePuzzleView, DomainEvent, VesselView } from "@poltergeist/shared";
 import { PrefsControls } from "../design/SiteHeader.tsx";
 import { StateScreen } from "../design/StateScreen.tsx";
 import { usePrefs } from "../prefs/PrefsContext.tsx";
@@ -14,42 +15,53 @@ import { Finale } from "../vessels/Finale.tsx";
 import { HauntedPortrait } from "../vessels/HauntedPortrait.tsx";
 import { PuzzleCard } from "../vessels/PuzzleCard.tsx";
 import { SpiritDetector } from "../vessels/SpiritDetector.tsx";
-import { SpiritRadio } from "../vessels/SpiritRadio.tsx";
+import { SpiritRadio, type RadioBand } from "../vessels/SpiritRadio.tsx";
 import { SuspenseVeil } from "../vessels/SuspenseVeil.tsx";
 import { VesselSevered } from "../vessels/VesselSevered.tsx";
 import { vesselStore } from "./credentials.ts";
-import { builtIn, FOLKLORE } from "./story.ts";
+import { FOLKLORE } from "./story.ts";
 import { useSpiritPresence } from "./useSpiritPresence.ts";
 import { spokenLine } from "./useSpokenLine.ts";
+import { useEngineAvailable } from "./useEngineAvailable.ts";
 import { useVesselSession } from "./useVesselSession.ts";
 import "./vessel-screen.css";
+
+/** Interactions every vessel UI supports for any story (the Architect only uses these). */
+const RITUAL = { knocks: 3, windowMs: 4000, kind: "ritual" } as const;
+
+/** Optional ambient descriptions, shown only when the captions preference is on. Never essential. */
+const AMBIENT: Partial<Record<DomainEvent["type"], string>> = {
+  spiritMigrated: "[a rush of cold air]",
+  vesselLost: "[somewhere, a screen goes dark]",
+  spiritRecovered: "[the air shivers]",
+  puzzleFailed: "[a low, unhappy murmur]",
+  puzzleSolved: "[a bell rings faintly]",
+  folkloreUnlocked: "[pages turning]",
+};
 
 export function VesselScreen() {
   const { sessionId = null } = useParams();
   const [params] = useSearchParams();
   const joinToken = params.get("t");
-  // Public hint added by the host page so built-in story text can be shown (integration request #3).
-  const story = builtIn(params.get("exp"));
   const hasSaved = !!(sessionId && vesselStore.load(sessionId));
   const [consented, setConsented] = useState(hasSaved);
   const [nickname, setNickname] = useState("");
 
-  const { link, actions } = useVesselSession({ sessionId, joinToken, consented });
-  const view = link.view as VesselView | null;
+  const engine = useEngineAvailable();
+  const { link, actions } = useVesselSession({ sessionId, joinToken, consented: consented && engine !== false });
+  const view = link.view;
 
-  // After the first live snapshot: send nickname and this device's presentation choice.
+  // After attaching: send nickname and this device's presentation choice; keep the choice in sync.
   const { intensity: localLook } = usePrefs();
   const sentIntro = useRef(false);
   useEffect(() => {
-    if (link.status !== "live" || sentIntro.current) return;
-    sentIntro.current = true;
-    if (nickname.trim()) void actions.setNickname(nickname.trim());
+    if (link.status !== "live") return;
+    if (!sentIntro.current) {
+      sentIntro.current = true;
+      if (nickname.trim()) void actions.setNickname(nickname.trim());
+    }
     void actions.setIntensity(localLook);
-  }, [link.status, nickname, localLook, actions]);
-  // Keep the engine told about this device's Friendly/Haunted choice when it changes.
-  useEffect(() => {
-    if (link.status === "live" && sentIntro.current) void actions.setIntensity(localLook);
-  }, [localLook]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [link.status, localLook]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!sessionId || (!joinToken && !hasSaved)) return <StateScreen kind="denied" title="This invitation is incomplete" text="Ask the host to show the QR code again." />;
 
@@ -60,7 +72,7 @@ export function VesselScreen() {
           <Ghost presence="present" mood="curious" followPointer />
         </div>
         <p className="eyebrow">You are invited to become a vessel</p>
-        <h1 className="display vs-join__title">{story?.meta.title ?? "A haunting nearby"}</h1>
+        <h1 className="display vs-join__title">A haunting nearby</h1>
         <p className="muted">
           This page joins a Halloween game running on other screens nearby. It stays inside this browser tab: no camera, microphone or personal data. Close the tab
           any time to leave.
@@ -78,6 +90,9 @@ export function VesselScreen() {
         </button>
       </div>
     );
+
+  if (engine === false)
+    return <StateScreen kind="lost" title="The engine is silent" text="This server isn't running the live haunting engine right now, so this device can't join. Try again later." action={<button className="btn" onClick={() => window.location.reload()}>Try again</button>} />;
 
   switch (link.status) {
     case "denied":
@@ -99,18 +114,29 @@ export function VesselScreen() {
 
   if (!view) return <StateScreen kind="waking" title="The spirits are waking…" text="Connecting this device to the haunting. A sleeping server can take up to a minute." home={false} />;
 
-  return <LiveVessel view={view} story={story} link={link} actions={actions} />;
+  return <LiveVessel view={view} link={link} actions={actions} />;
+}
+
+/** Frequencies written in discovered clues ("…at 93.1 on the dial") become audible stations. Public text only. */
+function stationsFrom(view: VesselView): RadioBand[] {
+  return view.clues.flatMap((c) =>
+    [...(c.body ?? "").matchAll(/\b(8[89]|9\d|10[0-7])\.(\d)\b/g)].map((m) => ({ frequency: Number(`${m[1]}.${m[2]}`), message: c.title })),
+  );
+}
+
+/** Puzzles this vessel should show: its own role, plus any whose role has no live vessel (after recovery). */
+function puzzlesFor(view: VesselView): ActivePuzzleView[] {
+  const liveRoles = new Set(view.vessels.filter((v) => v.connected && !v.severed && v.role).map((v) => v.role));
+  return view.activePuzzles.filter((p) => p.role === view.role || !liveRoles.has(p.role));
 }
 
 export function LiveVessel({
   view,
-  story,
   link,
   actions,
   embedded = false,
 }: {
   view: VesselView;
-  story: ReturnType<typeof builtIn>;
   link: ReturnType<typeof useVesselSession>["link"];
   actions: ReturnType<typeof useVesselSession>["actions"];
   /** Inside a device frame (virtual demo): no header, footer or clue list. */
@@ -119,47 +145,35 @@ export function LiveVessel({
   const self = view.selfVesselId;
   const look = view.effectiveIntensity;
   const { presence, suspense, mood } = useSpiritPresence(self, view.spirit, link.onEvent);
-  const line = spokenLine(view, story, look, self);
+  const line = spokenLine(view, look);
   const here = view.spirit.activeVesselId === self;
   const [freq, setFreq] = useState(90.0);
   const [ambient, setAmbient] = useState<string | undefined>();
 
-  // Optional ambient descriptions (captions preference). Essential text never depends on this.
   useEffect(
     () =>
-      link.onEvent((e: DomainEvent) => {
-        if (!view.preferences.captions || !story) return;
-        const a = story.meta.ambient;
-        const text = e.type === "spiritMigrated" ? a.migrate : e.type === "vesselLost" ? a.lost : undefined;
-        if (text) setAmbient(text);
+      link.onEvent((e) => {
+        if (view.preferences.captions && AMBIENT[e.type]) setAmbient(AMBIENT[e.type]);
       }),
-    [link, view.preferences.captions, story],
+    [link, view.preferences.captions],
   );
 
-  // Active puzzles come from the engine view. Placement (which vessel shows it) comes from built-in meta
-  // when known; otherwise every vessel shows it, so nobody is ever stuck without the prompt.
-  const puzzles = useMemo(
-    () =>
-      view.activePuzzles
-        .map((p) => ({ ...p, meta: story?.meta.puzzles[p.id] }))
-        .filter((p) => !p.meta || p.meta.role === view.role),
-    [view.activePuzzles, story, view.role],
-  );
+  const puzzles = useMemo(() => puzzlesFor(view), [view]);
+  const stations = useMemo(() => stationsFrom(view), [view]);
+  const dialPuzzle = view.role === "radio" ? puzzles.find((p) => p.interaction === "dial" && p.status === "available") : undefined;
 
-  // Ritual: N knocks in a short window → one "ritual" interaction (data from meta, not hardcoded).
+  // Three quick knocks = the ritual interaction (a generic portrait gesture any story may use).
   const knocks = useRef<number[]>([]);
   const [knockCount, setKnockCount] = useState(0);
-  const ritual = story?.meta.ritual;
   const onKnock = () => {
     void actions.interact("knock");
-    if (!ritual) return;
     const now = Date.now();
-    knocks.current = [...knocks.current.filter((t) => now - t < 4000), now];
+    knocks.current = [...knocks.current.filter((t) => now - t < RITUAL.windowMs), now];
     setKnockCount(knocks.current.length);
-    window.setTimeout(() => setKnockCount(knocks.current.filter((t) => Date.now() - t < 4000).length), 4100);
-    if (knocks.current.length >= ritual.knocks) {
+    window.setTimeout(() => setKnockCount(knocks.current.filter((t) => Date.now() - t < RITUAL.windowMs).length), RITUAL.windowMs + 100);
+    if (knocks.current.length >= RITUAL.knocks) {
       knocks.current = [];
-      void actions.interact(ritual.interaction);
+      void actions.interact(RITUAL.kind);
       window.setTimeout(() => setKnockCount(0), 900);
     }
   };
@@ -172,7 +186,7 @@ export function LiveVessel({
           resolve(e.type === "puzzleSolved" ? "solved" : "wrong");
         }
       });
-      setTimeout(() => {
+      window.setTimeout(() => {
         off();
         resolve("wrong");
       }, 5000);
@@ -181,20 +195,31 @@ export function LiveVessel({
     return ack.ok ? verdict : "error";
   };
 
+  const [radioVerdict, setRadioVerdict] = useState<string | undefined>();
+  const lockFrequency = async () => {
+    const value = freq.toFixed(1);
+    if (dialPuzzle) {
+      const r = await submit(dialPuzzle.id)(value);
+      setRadioVerdict(r === "solved" ? `${value} MHz: the voice is clear.` : r === "wrong" ? `${value} MHz: only static. Try another frequency.` : "The signal didn't reach the spirit.");
+    } else {
+      void actions.interact("tuned");
+      setRadioVerdict(`Tuned to ${value} MHz.`);
+    }
+  };
+
   if (view.phase === "ended") {
     const pages = FOLKLORE.filter((f) => view.spirit.unlockedFolkloreIds.includes(f.id));
     return <Finale spiritName={view.spirit.name} line={line} pages={pages} intensity={look} />;
   }
 
-  const whisper = here ? line : undefined;
-  const reading = view.clues.filter((c) => c.body).at(-1)?.body ?? undefined;
-
   return (
     <div className={`vs ${embedded ? "vs--embedded" : ""}`} data-intensity={look}>
-      {!embedded && <header className="vs__bar">
-        <span className="vs__title">{story?.meta.title ?? view.spirit.name}</span>
-        <span className={`pill ${link.status === "live" ? "pill--live" : "pill--dread"}`}>{link.status === "live" ? "Connected" : "Reconnecting…"}</span>
-      </header>}
+      {!embedded && (
+        <header className="vs__bar">
+          <span className="vs__title">{view.title}</span>
+          <span className={`pill ${link.status === "live" ? "pill--live" : "pill--dread"}`}>{link.status === "live" ? "Connected" : "Reconnecting…"}</span>
+        </header>
+      )}
 
       {view.role === null && (
         <div className="vs__lobby">
@@ -205,6 +230,7 @@ export function LiveVessel({
         </div>
       )}
 
+      {view.phase === "lobby" && view.role !== null && <p className="vs__paused">Waiting for the host to begin the haunting.</p>}
       {view.phase === "paused" && (
         <p className="vs__paused" role="status">
           {view.pauseReason === "noCompatibleVessel" ? "The spirit has nowhere to go. The haunting waits for a device to return." : "The host has paused the haunting."}
@@ -218,54 +244,76 @@ export function LiveVessel({
             mood={mood}
             intensity={look}
             spiritName={view.spirit.name}
-            whisper={whisper}
+            whisper={here ? line : undefined}
             onKnock={onKnock}
-            knockProgress={ritual && knockCount > 0 ? { count: Math.min(knockCount, ritual.knocks), needed: ritual.knocks } : undefined}
+            knockProgress={knockCount > 0 ? { count: Math.min(knockCount, RITUAL.knocks), needed: RITUAL.knocks } : undefined}
           />
         )}
         {view.role === "detector" && (
-          <SpiritDetector compact presence={presence} mood={mood} intensity={look} spiritName={view.spirit.name} signal={here ? 1 : 0.3} whisper={whisper} reading={reading} />
+          <SpiritDetector compact presence={presence} mood={mood} intensity={look} spiritName={view.spirit.name} signal={here ? 1 : 0.3} whisper={here ? line : undefined} />
         )}
         {view.role === "radio" && (
-          <SpiritRadio
-            presence={presence}
-            mood={mood}
-            intensity={look}
-            spiritName={view.spirit.name}
-            frequency={freq}
-            onTune={setFreq}
-            bands={story?.meta.radioBands ?? []}
-            onLock={(b) => {
-              const band = story?.meta.radioBands.find((x) => x.frequency === b.frequency);
-              if (band) void actions.interact(band.interaction);
-            }}
-          />
+          <>
+            <SpiritRadio presence={presence} mood={mood} intensity={look} spiritName={view.spirit.name} frequency={freq} onTune={setFreq} bands={stations} />
+            <div className="vs__lock">
+              <button type="button" className="btn btn--primary" onClick={lockFrequency} disabled={view.phase !== "running"}>
+                Lock {freq.toFixed(1)} MHz
+              </button>
+              {dialPuzzle && <p className="vs__lock-prompt">{dialPuzzle.prompt}</p>}
+              <p className="vs__lock-verdict" aria-live="polite">
+                {radioVerdict}
+              </p>
+            </div>
+          </>
         )}
         <SuspenseVeil active={suspense} intensity={look} />
       </div>
 
-      {view.role === "radio" && whisper && <p className="whisper vs__radio-line">“{whisper}”</p>}
+      {/* Essential text: the current line is always visible here, wherever the spirit is. */}
+      {line && !here && <p className="whisper vs__line">“{line}”</p>}
+      {line && here && view.role === "radio" && <p className="whisper vs__line">“{line}”</p>}
       <p className="ambient-caption" aria-live="polite">
         {ambient}
       </p>
 
-      {puzzles.map((p) => (
-        <PuzzleCard key={p.id} prompt={p.prompt} inputLabel={p.meta?.inputLabel ?? "Your answer"} onSubmit={submit(p.id)} disabled={view.phase !== "running"} />
-      ))}
+      {puzzles
+        .filter((p) => !(p.interaction === "dial" && view.role === "radio"))
+        .map((p) =>
+          p.status === "solved" ? (
+            <p key={p.id} className="vs__solved">
+              ✓ Solved: {p.prompt}
+            </p>
+          ) : (
+            <PuzzleCard
+              key={p.id}
+              prompt={p.prompt}
+              interaction={p.interaction}
+              choices={p.choices}
+              hint={p.hint}
+              elsewhere={p.role !== view.role ? p.role : undefined}
+              onSubmit={submit(p.id)}
+              disabled={view.phase !== "running"}
+            />
+          ),
+        )}
 
-      {!embedded && <section className="vs__clues" aria-labelledby={`clues-${self}`}>
-        <h2 id={`clues-${self}`} className="field__label">
-          Clues
-        </h2>
-        <ClueList clues={view.clues} />
-      </section>}
+      {!embedded && (
+        <section className="vs__clues" aria-labelledby={`clues-${self}`}>
+          <h2 id={`clues-${self}`} className="field__label">
+            Clues
+          </h2>
+          <ClueList clues={view.clues} />
+        </section>
+      )}
 
-      {!embedded && <footer className="vs__foot">
-        <PrefsControls />
-        <Link to="/" className="vs__leave">
-          Leave
-        </Link>
-      </footer>}
+      {!embedded && (
+        <footer className="vs__foot">
+          <PrefsControls />
+          <Link to="/" className="vs__leave">
+            Leave
+          </Link>
+        </footer>
+      )}
     </div>
   );
 }

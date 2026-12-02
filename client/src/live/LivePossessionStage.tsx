@@ -7,7 +7,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { Copy, Sparkles } from "lucide-react";
-import type { HostView, VesselView } from "@poltergeist/shared";
 import { DeviceShell } from "../design/DeviceShell.tsx";
 import { usePrefs } from "../prefs/PrefsContext.tsx";
 import { launchSpiritTrail } from "../spirit/spiritTrail.ts";
@@ -22,22 +21,22 @@ import { useSpiritPresence } from "./useSpiritPresence.ts";
 import { spokenLine } from "./useSpokenLine.ts";
 import { useVesselSession } from "./useVesselSession.ts";
 
-const STORY = BUILT_INS["hollow-lantern"]!;
+const STORY = BUILT_INS["hollow-lantern"]!; // validated with the shared ExperienceSchema at load
 
 export function LivePossessionStage({ onUnavailable }: { onUnavailable: () => void }) {
   const { intensity, reducedMotion } = usePrefs();
   const host = useHostSession(hostStore.last());
-  const hv = host.link.view as HostView | null;
+  const hv = host.link.view;
 
   // The laptop's own Portrait vessel joins with the same invitation the phone will use.
   const laptop = useVesselSession({ sessionId: host.creds?.sessionId ?? null, joinToken: host.creds?.joinToken ?? null, slot: "laptop", consented: !!host.creds });
-  const lv = laptop.link.view as VesselView | null;
+  const lv = laptop.link.view;
   const laptopId = lv?.selfVesselId ?? null;
 
   const phone = hv?.vessels.find((v) => v.vesselId !== laptopId && !v.virtual) ?? null;
   const portrait = useSpiritPresence(laptopId, hv?.spirit ?? null, host.link.onEvent);
   const phoneMirror = useSpiritPresence(phone?.vesselId ?? null, hv?.spirit ?? null, host.link.onEvent);
-  const line = spokenLine(hv, STORY, intensity, laptopId ?? undefined);
+  const line = spokenLine(hv, intensity);
 
   // Choreography the host performs through ordinary admin commands (all validated by the server).
   useEffect(() => {
@@ -70,11 +69,11 @@ export function LivePossessionStage({ onUnavailable }: { onUnavailable: () => vo
     if (host.link.status === "offline" || host.createError) onUnavailable();
   }, [host.link.status, host.createError, onUnavailable]);
 
-  const qrUrl = useMemo(() => (host.creds ? `${joinUrl(host.creds.joinPath)}${host.creds.joinPath.includes("?") ? "&" : "?"}exp=${STORY.meta.experienceId}` : ""), [host.creds]);
+  const qrUrl = useMemo(() => (host.creds ? joinUrl(host.creds.joinPath) : ""), [host.creds]);
   const [copied, setCopied] = useState(false);
 
   const summon = () =>
-    host.create({ experience: STORY.experience, intensity });
+    host.create({ experience: STORY, intensity });
 
   const possess = () => {
     if (!phone || !hv) return;
@@ -94,7 +93,7 @@ export function LivePossessionStage({ onUnavailable }: { onUnavailable: () => vo
               compact
               presence={portrait.presence}
               mood={portrait.mood}
-              spiritName={hv?.spirit.name ?? STORY.experience.spiritName}
+              spiritName={hv?.spirit.name ?? STORY.spiritName}
               whisper={hv?.spirit.activeVesselId === laptopId ? line : undefined}
               onKnock={() => void laptop.actions.interact("knock")}
             />

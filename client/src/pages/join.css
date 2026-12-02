@@ -1,8 +1,0 @@
-.join { max-width: 520px; display: grid; justify-items: center; text-align: center; gap: 0.9rem; padding-block: 2rem 4rem; }
-.join__ghost { width: 150px; }
-.join__title { font-size: clamp(1.8rem, 6vw, 2.6rem); }
-.join__text { margin: 0; }
-.join__field { width: 100%; text-align: left; margin-top: 0.6rem; }
-.join__prefs { display: grid; justify-items: center; gap: 0.5rem; margin-top: 0.4rem; }
-.join__go { width: 100%; margin-top: 0.6rem; }
-.join__note { font-size: 0.82rem; color: var(--ivory-dim); }

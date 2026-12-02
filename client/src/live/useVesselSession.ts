@@ -39,8 +39,7 @@ export function useVesselSession({ sessionId, joinToken, virtual = false, slot, 
     [sessionId, joinToken, virtual, slot],
   );
 
-  const link = useLink({
-    expect: "vessel",
+  const link = useLink("vessel", {
     enabled: consented && !!sessionId,
     attach,
     onDenied: () => sessionId && vesselStore.clear(sessionId, slot),

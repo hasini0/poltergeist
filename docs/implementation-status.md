@@ -1,0 +1,49 @@
+# Implementation status
+
+Last updated: Dec 3, 2026 00:20 IST. Legend: ⬜ todo · 🟨 in progress · ✅ done and tested
+
+## Phase 0 — Planning (Claude)
+- ✅ Environment checked: Node 23.7.0, npm 10.9.2, git 2.47.1, empty repo on `master`, Kiro Crew installed, Kiro IDE being installed (Kiro Pro active)
+- ✅ Plan revised with user's 18 decisions (Architect is MUST, two experiences, Render free tier)
+- ✅ `docs/MASTER_PLAN.md`, `CLAUDE.md`, this file
+- ✅ First Kiro prompt saved: `docs/kiro-prompts/01-steering-and-soul-engine-spec.md`
+
+## Phase 1 — Foundation
+- ✅ (Claude) npm workspaces `shared/ server/ client/`, TS strict, Vitest + fast-check + zod installed, `.gitignore`, `.env.example`, MIT LICENSE, render.yaml
+- ✅ (Claude) Express /api/health, Vite shell with "spirits are waking" check, Express serves built client (tested locally)
+- ⬜ (Claude) Empty deploy live (host TBD — needs your OK)
+- ⬜ (Kiro) Steering docs in `.kiro/steering/`
+- ⬜ (Kiro) Spec `.kiro/specs/soul-engine/` requirements → design → tasks
+
+## Phase 2 — Engine (Kiro) — top priority
+- ⬜ Zod schemas + protocol types in `shared/`
+- ⬜ `reduce(state, command)` engine: spirit, one active vessel, mood, memory, revision
+- ⬜ Server sessions, host/participant tokens, Socket.IO, snapshots
+- ⬜ Property tests (one vessel, revision never decreases, invalid command ≠ state change, session isolation)
+- ⬜ Kiro hook runs engine tests and is shown firing
+
+## Phase 3 — Haunted frontend (Claude)
+- ⬜ Landing page · ⬜ Join by QR · ⬜ Host Control room
+- ⬜ Portrait · ⬜ Spirit Detector · ⬜ Spirit Radio · ⬜ Migration transition
+
+## Phase 4 — Resurrection (Kiro)
+- ⬜ Presence + grace period · ⬜ fallback vessel choice · ⬜ pause when none · ⬜ "sever vessel" real disconnect · ⬜ tests
+
+## Phase 5 — Story + accessibility (Claude)
+- ⬜ Hollow Lantern experience JSON, 3 puzzles, ending on all screens
+- ⬜ 5 sourced Grimoire entries, 2 unlocked in story
+- ⬜ Friendly/Haunted, sound, reduced motion, captions
+
+## Phase 6 — Compiler (Kiro) + Haunt Architect (Claude) — MUST
+- ⬜ (Kiro) compiler checks + PBT · ⬜ (Kiro) spec for compiler incl. Architect output review
+- ⬜ (Claude) Architect form: title, theme, spirit, vessels, difficulty, intensity, puzzle picks
+- ⬜ (Claude) template library → experience JSON · ⬜ compiler report UI · ⬜ read-only story graph · ⬜ Summon launches it
+- ⬜ (Claude) second experience *The Masquerade Guest* running on same engine
+- ⬜ (SHOULD) live AI generation, labelled
+
+## Phase 7 — Virtual mode (Claude) · Phase 8 — Deploy + submission
+- ⬜ Virtual vessels over real sockets + offline fallback
+- ⬜ Phone test on deployed URL · ⬜ README · ⬜ kiro-usage.md · ⬜ video · ⬜ Devpost · ⬜ blog · ⬜ social
+
+## Known limitations (keep honest)
+- Sessions live in server memory; a server restart ends live sessions.

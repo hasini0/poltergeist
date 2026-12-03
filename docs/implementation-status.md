@@ -20,7 +20,7 @@ Last updated: Dec 3, 2026 (release preparation, night).  Legend: ⬜ todo · �
 - ✅ `reduce(state, command)` engine: spirit, one active vessel, mood, memory, revision
 - ✅ Server sessions, host/participant tokens, Socket.IO, snapshots
 - ✅ Property tests: 21 property-test files; whole suite 50 files / 486 tests passing (Dec 3 night)
-- 🟨 Kiro hook `engine-tests-on-agent-stop` (`Stop` trigger) created in `.kiro/hooks/`, replacing `engine-tests-on-save`, which never fired; automatic firing not yet observed
+- 🟨 Kiro hook `engine-tests-on-agent-stop` (`Stop` trigger) created in `.kiro/hooks/`, replacing `engine-tests-on-save`, which never fired; automatic execution **unverified**: the log file was still absent after a test in a new session; config left in place, not troubleshot further
 
 ## Phase 3 — Haunted frontend (Claude)
 Visual layer done (Dec 3) and connected to Kiro's engine the same day (see below). Preview data now drives only the landing animation when no engine is reachable, `/lab` and the `/control` sample tour.

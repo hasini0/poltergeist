@@ -284,7 +284,9 @@ One hook: `.kiro/hooks/engine-tests-on-agent-stop.json` ("Engine tests on agent 
 - Checked so far: the JSON file has the shape above, and the command string passes `bash -n`.
   `/tmp/poltergeist-agent-stop-hook.log` did not exist when the hook was created.
 
-**Automatic execution: not yet verified.** Hooks load at session start, so the hook cannot fire in the session that
+**Automatic execution: unverified.** After a test in a new session following the one that created the hook, `/tmp/poltergeist-agent-stop-hook.log` still did not exist. The hook configuration is left in place. Cause not established and not troubleshot further; do not treat this hook as a working check. Run `npm test` and `npm run typecheck` manually. Public deployment proceeds with this unverified.
+
+Original verification steps: hooks load at session start, so the hook cannot fire in the session that
 created it. To verify: start a new Kiro session in this trusted workspace, send any prompt, let the turn finish, then run
 `cat /tmp/poltergeist-agent-stop-hook.log`. A pass shows a fresh timestamp, a stdin block with session context,
 `test-exit=0` and `typecheck-exit=0`. Update this section with the date, IDE version and result once observed.

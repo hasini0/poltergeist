@@ -6,7 +6,7 @@ import { HauntedPortrait } from "../vessels/HauntedPortrait.tsx";
 import { SpiritDetector } from "../vessels/SpiritDetector.tsx";
 import { SpiritRadio } from "../vessels/SpiritRadio.tsx";
 import { VesselSevered } from "../vessels/VesselSevered.tsx";
-// PREVIEW ONLY: local driver. This page becomes the one-laptop Virtual Vessel mode on real sockets later.
+// PREVIEW ONLY: animation driver for the visual Vessel lab. The real one-laptop mode is /demo (VirtualDemo.tsx).
 import { usePreviewHaunting } from "../preview/usePreviewHaunting.ts";
 import { PREVIEW_LINES, PREVIEW_RADIO_BANDS, PREVIEW_SPIRIT } from "../preview/previewData.ts";
 import "./lab.css";

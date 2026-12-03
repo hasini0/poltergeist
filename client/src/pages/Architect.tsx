@@ -343,7 +343,7 @@ export function Architect() {
   );
 }
 
-/** Decorative placeholder showing the shape of a story graph. Replaced by the real compiled graph. */
+/** Decorative graph outline, shown only until the story builds; then the real StoryGraph replaces it. */
 function GraphSilhouette() {
   const nodes = [
     [40, 110], [140, 60], [140, 160], [250, 110], [360, 60], [360, 160], [470, 110],

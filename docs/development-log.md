@@ -56,3 +56,13 @@ Real events only, newest last. Each entry: date/time (IST), tool, what happened,
 - **Repo hygiene:** no credentials, personal email or local paths in those files; no logs, temp files or build output.
 - Final checks: typecheck 0 errors; `npm test` 50 files / 486 tests; content 2/2; Architect 98 valid, 0 failed;
   stories 20/20; fallback 5/5; build OK.
+
+## Dec 4: post-push check (Claude Code)
+Played an Architect story live end to end (Summon → Control room → one phone-sized device joins → riddle, dial,
+ritual → Grimoire), over the real server. All checks re-run green (typecheck, 486 tests, content, Architect,
+stories 20/20, fallback 5/5, build). Fixes:
+- When the story moves the spirit to a role nobody has, the spirit stays put but its line may say "I'm on the
+  radio!". The vessel now adds "No radio is connected, so the spirit stays here." (from the `migrationSkipped` event).
+- Copy-link buttons failed silently where `navigator.clipboard` is missing (plain `http://` on a LAN). New
+  `copyText` falls back to a selection copy; the Control room also shows the invite link as selectable text.
+- Outdated code comments (written before the engine existed) corrected.

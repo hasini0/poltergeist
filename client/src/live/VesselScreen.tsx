@@ -158,6 +158,19 @@ export function LiveVessel({
     [link, view.preferences.captions],
   );
 
+  // When the story asks the spirit to move to a role nobody has, the engine keeps it where it is
+  // (migrationSkipped). The line it speaks may still say "I'm on the radio!", so say what really happened.
+  const [stayed, setStayed] = useState<{ role: string; revision: number } | null>(null);
+  useEffect(
+    () =>
+      link.onEvent((e) => {
+        if (e.type === "migrationSkipped") setStayed({ role: e.role, revision: e.revision });
+        else if (e.type === "spiritMigrated" || e.type === "spiritRecovered" || e.type === "sessionStarted") setStayed(null);
+        else if (e.type === "said") setStayed((s) => (s && e.revision > s.revision ? null : s));
+      }),
+    [link],
+  );
+
   const puzzles = useMemo(() => puzzlesFor(view), [view]);
   const stations = useMemo(() => stationsFrom(view), [view]);
   const dialPuzzle = view.role === "radio" ? puzzles.find((p) => p.interaction === "dial" && p.status === "available") : undefined;
@@ -272,6 +285,7 @@ export function LiveVessel({
       {/* Essential text: the current line is always visible here, wherever the spirit is. */}
       {line && !here && <p className="whisper vs__line">“{line}”</p>}
       {line && here && view.role === "radio" && <p className="whisper vs__line">“{line}”</p>}
+      {here && stayed && <p className="puzzle-card__elsewhere vs__stayed">No {stayed.role} is connected, so the spirit stays here.</p>}
       <p className="ambient-caption" aria-live="polite">
         {ambient}
       </p>

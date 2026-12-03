@@ -10,7 +10,8 @@ import { HauntedPortrait } from "../vessels/HauntedPortrait.tsx";
 import { SpiritDetector } from "../vessels/SpiritDetector.tsx";
 import { SpiritRadio } from "../vessels/SpiritRadio.tsx";
 import { VesselSevered } from "../vessels/VesselSevered.tsx";
-// PREVIEW ONLY: replaced by a real session + snapshots once the Soul Engine lands.
+// PREVIEW ONLY: drives the hero animation when the live engine is unreachable, and the illustrative sections
+// below. When the engine responds, the hero uses LivePossessionStage (real session + snapshots) instead.
 import { usePreviewHaunting } from "../preview/usePreviewHaunting.ts";
 import { PREVIEW_LINES, PREVIEW_RADIO_BANDS, PREVIEW_SPIRIT } from "../preview/previewData.ts";
 import { useIsPhone } from "../design/useIsPhone.ts";

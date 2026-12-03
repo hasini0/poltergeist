@@ -14,6 +14,7 @@ import { HauntedPortrait } from "../vessels/HauntedPortrait.tsx";
 import { SpiritDetector } from "../vessels/SpiritDetector.tsx";
 import { SuspenseVeil } from "../vessels/SuspenseVeil.tsx";
 import { VesselSevered } from "../vessels/VesselSevered.tsx";
+import { copyText } from "./copyText.ts";
 import { hostStore, isLoopbackUrl, joinUrl } from "./credentials.ts";
 import { BUILT_INS } from "./story.ts";
 import { useHostSession } from "./useHostSession.ts";
@@ -131,7 +132,7 @@ export function LivePossessionStage({ onUnavailable }: { onUnavailable: () => vo
                       type="button"
                       className="btn btn--small btn--quiet"
                       onClick={() => {
-                        void navigator.clipboard?.writeText(qrUrl).then(() => setCopied(true));
+                        void copyText(qrUrl).then(setCopied);
                       }}
                     >
                       <Copy size={13} aria-hidden="true" /> {copied ? "Link copied" : "Copy invite link"}

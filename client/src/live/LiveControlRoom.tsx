@@ -10,6 +10,7 @@ import type { DomainEvent } from "@poltergeist/shared";
 import { StateScreen } from "../design/StateScreen.tsx";
 import { Ghost } from "../spirit/Ghost.tsx";
 import { ClueList } from "../vessels/ClueList.tsx";
+import { copyText } from "./copyText.ts";
 import { hostStore, isLoopbackUrl, joinUrl } from "./credentials.ts";
 import { ghostMoodOf } from "./useSpiritPresence.ts";
 import { useHostSession } from "./useHostSession.ts";
@@ -152,7 +153,8 @@ export function LiveControlRoom() {
               <strong className="serif">Invite another vessel</strong>
               <p className="muted">Each device picks Friendly or Haunted for itself.</p>
               {isLoopbackUrl(invite) && <p className="control__warning">This link uses “localhost”, which phones can't open. Open the site via your computer's network address.</p>}
-              <button type="button" className="btn btn--small btn--quiet" onClick={() => void navigator.clipboard?.writeText(invite).then(() => setCopied(true))}>
+              <input className="input control__link" readOnly value={invite} aria-label="Invitation link" onFocus={(e) => e.currentTarget.select()} />
+              <button type="button" className="btn btn--small btn--quiet" onClick={() => void copyText(invite).then(setCopied)}>
                 <Copy size={13} aria-hidden="true" /> {copied ? "Copied" : "Copy link"}
               </button>
             </div>

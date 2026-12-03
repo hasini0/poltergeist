@@ -6,7 +6,8 @@
 //   3. checks projections never contain puzzle answers;
 //   4. replays with a mid-story disconnect of the possessed vessel (grace, recovery) and checks the
 //      story can still be finished, using the client's fallback rule for puzzles whose vessel is gone.
-// Vessels are added directly here because registration lives in the (not yet built) server session store.
+// Vessels are added directly (parsed with the shared VesselSchema) to keep this test independent of the server
+// session store; the server and the Local fallback register vessels with registerVessel.
 import fs from "node:fs";
 import {
   createSessionState,

@@ -66,3 +66,5 @@
   .vessel-row { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "icon info" "role role" "actions actions"; }
 }
 .control__warning { margin: 0 0 1rem; padding: 0.7rem 1rem; border: 1px solid color-mix(in srgb, var(--dread) 60%, transparent); background: color-mix(in srgb, var(--dread) 12%, transparent); font-size: 0.92rem; }
+.control__invite > div:last-child { min-width: 0; flex: 1; }
+.control__link { width: 100%; margin: 0.5rem 0; font-size: 0.78rem; padding: 0.4rem 0.6rem; }

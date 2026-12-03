@@ -20,7 +20,8 @@ export interface VesselCredentials {
 }
 
 const hostKey = (sessionId: string) => `pg:host:${sessionId}`;
-const LAST_HOST = "pg:host:last";
+/** The last session a page started, per page purpose (the landing stage must never resume the demo's session). */
+const lastHostKey = (purpose: string) => `pg:host:last:${purpose}`;
 const vesselKey = (sessionId: string, slot?: string) => (slot ? `pg:${sessionId}:${slot}` : `pg:${sessionId}`);
 
 function read<T>(store: Storage, key: string): T | null {
@@ -47,20 +48,20 @@ function remove(store: Storage, key: string) {
 }
 
 export const hostStore = {
-  save(c: HostCredentials) {
+  save(c: HostCredentials, purpose = "any") {
     write(sessionStorage, hostKey(c.sessionId), c);
-    write(sessionStorage, LAST_HOST, c.sessionId);
+    write(sessionStorage, lastHostKey(purpose), c.sessionId);
   },
   load(sessionId: string) {
     return read<HostCredentials>(sessionStorage, hostKey(sessionId));
   },
-  last(): HostCredentials | null {
-    const id = read<string>(sessionStorage, LAST_HOST);
+  last(purpose: string): HostCredentials | null {
+    const id = read<string>(sessionStorage, lastHostKey(purpose));
     return id ? read<HostCredentials>(sessionStorage, hostKey(id)) : null;
   },
-  clear(sessionId: string) {
+  clear(sessionId: string, purpose = "any") {
     remove(sessionStorage, hostKey(sessionId));
-    if (read<string>(sessionStorage, LAST_HOST) === sessionId) remove(sessionStorage, LAST_HOST);
+    if (read<string>(sessionStorage, lastHostKey(purpose)) === sessionId) remove(sessionStorage, lastHostKey(purpose));
   },
 };
 

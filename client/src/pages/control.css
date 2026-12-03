@@ -1,6 +1,8 @@
 .control { padding-bottom: 4rem; }
 .control__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem; }
 .control__buttons { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.control__tour-note { margin: 0.6rem 0 0; color: var(--ivory-dim); font-size: 0.92rem; }
+.control__tour-note a { color: var(--gold); }
 
 .acts { list-style: none; margin: 0 0 1.6rem; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); position: relative; }
 .acts::before { content: ""; position: absolute; left: 10%; right: 10%; top: 9px; height: 1px; background: var(--line); }

@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Engine tests on agent stop",
+      "trigger": "Stop",
+      "description": "When an agent turn ends, run npm test and npm run typecheck from the repo root and write the output, exit codes and the hook's stdin context to /tmp/poltergeist-agent-stop-hook.log. Always exits 0 with empty stdout so it never blocks or extends the turn.",
+      "action": {
+        "type": "command",
+        "command": "export PATH=\"/opt/homebrew/bin:/usr/local/bin:$PATH\"; LOG=/tmp/poltergeist-agent-stop-hook.log; { echo \"=== Engine tests on agent stop ===\"; echo \"start: $(date)\"; echo \"stdin:\"; cat; echo; cd \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)\"; echo \"cwd: $(pwd)\"; npm test; echo \"test-exit=$?\"; npm run typecheck; echo \"typecheck-exit=$?\"; echo \"end: $(date)\"; } > \"$LOG\" 2>&1; exit 0",
+        "timeout": 180
+      }
+    }
+  ]
+}

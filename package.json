@@ -21,7 +21,8 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "validate:content": "tsx scripts/validate-content.ts",
     "check:architect": "tsx scripts/check-architect.ts",
-    "test:stories": "tsx scripts/play-stories.ts"
+    "test:stories": "tsx scripts/play-stories.ts",
+    "test:fallback": "tsx scripts/play-local-fallback.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",

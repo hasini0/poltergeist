@@ -108,6 +108,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 500; letter-spacing:
 }
 .pill--preview { border-color: rgb(137 102 217 / 0.5); color: var(--spectral-soft); }
 .pill--live { border-color: rgb(111 138 90 / 0.6); color: #a8c493; }
+.pill--local { border-color: color-mix(in srgb, var(--gold) 55%, transparent); color: var(--gold); }
 .pill--dread { border-color: color-mix(in srgb, var(--dread) 60%, transparent); color: color-mix(in srgb, var(--dread) 70%, white); }
 
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ivory-dim); flex: none; }
@@ -123,7 +124,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 500; letter-spacing:
   background: rgb(0 0 0 / 0.35); border: 1px solid var(--line); border-radius: var(--radius);
   font-family: var(--font-serif); font-size: 1.2rem; color: var(--ivory);
 }
-.input:focus { border-color: var(--gold); outline: none; box-shadow: 0 0 0 3px rgb(199 167 108 / 0.15); }
+.input:focus { border-color: var(--gold); outline: none; box-shadow: 0 0 0 3px rgb(199 167 108 / 0.45); }
 select.input { font-family: var(--font-body); font-size: 0.95rem; }
 
 .container { width: min(1180px, 100% - 32px); margin-inline: auto; }

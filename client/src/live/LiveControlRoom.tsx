@@ -224,7 +224,7 @@ function describeEvent(e: DomainEvent): string {
     case "spiritMigrated":
       return "The spirit moved to another vessel";
     case "migrationSkipped":
-      return `No ${e.role} available; the spirit stayed`;
+      return `The spirit stayed put (no other ${e.role} to move to)`;
     case "vesselLost":
       return "A vessel went dark";
     case "spiritRecovered":
@@ -259,12 +259,13 @@ function describeEvent(e: DomainEvent): string {
 }
 
 function describeMemory(m: { kind: string; vesselId: string | null; data: Record<string, string | number | boolean> }, nicknames: Record<string, string>) {
-  const who = (m.vesselId && nicknames[m.vesselId]) || "someone";
+  const who = (m.vesselId && nicknames[m.vesselId]) || "Someone";
+  const act = String(m.data.interaction ?? "");
   switch (m.kind) {
     case "nickname":
       return `Learned a name: ${String(m.data.nickname ?? who)}`;
     case "interaction":
-      return `${who} ${m.data.kind === "knock" ? "knocked" : "reached out"}`;
+      return `${who} ${act === "knock" ? "knocked" : act === "ritual" ? "performed the ritual" : act === "tuned" ? "tuned the radio" : "reached out"}`;
     case "puzzleSolved":
       return `${who} solved a puzzle`;
     case "puzzleFailed":
@@ -272,7 +273,7 @@ function describeMemory(m: { kind: string; vesselId: string | null; data: Record
     case "clueDiscovered":
       return "A clue was found";
     case "moodChanged":
-      return `Felt ${String(m.data.mood ?? "different")}`;
+      return `Felt ${String(m.data.to ?? "different")}`;
     case "migration":
       return "Moved between vessels";
     case "recovery":

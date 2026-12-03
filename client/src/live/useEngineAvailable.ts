@@ -17,7 +17,9 @@ export function useEngineAvailable(): boolean | null {
     const ctrl = new AbortController();
     const timer = window.setTimeout(() => ctrl.abort(), 20_000);
     fetch(`/socket.io/?EIO=4&transport=polling&t=${Date.now()}`, { signal: ctrl.signal, cache: "no-store" })
-      .then((r) => r.ok)
+      // A real Engine.IO handshake starts with the "open" packet `0{"sid":…`. A static host or SPA
+      // fallback that answers 200 with index.html is not an engine.
+      .then(async (r) => r.ok && (await r.text()).startsWith('0{"sid"'))
       .catch(() => false)
       .then((v) => {
         cached = v;

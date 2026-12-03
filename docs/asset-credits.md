@@ -18,9 +18,12 @@ Note: loading fonts from Google sends the visitor's IP address to Google. Self-h
 
 ## Story and folklore text
 - Both stories, all dialogue, riddles and the Architect template library are original writing for this project.
-- Grimoire pages (`content/folklore/entries.json`) are our own short summaries, checked on Dec 3, 2026 against the
-  Wikipedia articles each entry cites (Jack-o'-lantern, Samhain, Trick-or-treating, Halloween, Soul cake). No text is
-  copied from them. History and legend are kept separate on every page.
+- Grimoire pages (`content/folklore/entries.json`) are our own short summaries. On Dec 3, 2026 each claim was checked
+  against the pages it cites, institutional sources first: National Museum of Ireland ("Ghost turnip", F1943.350),
+  Historic Environment Scotland ("Samhainn and the Scottish traditions of Hallowe'en"), National Records of Scotland
+  ("Out Guising"), the Traditional Ballad Index ("Souling Song", Roud 304), with Wikipedia as a secondary reference.
+  No text is copied from them. History and legend are kept separate on every page. Britannica and English Heritage
+  were not cited because their pages could not be read for checking.
 
 ## Libraries (runtime)
 | Package | Use | License |

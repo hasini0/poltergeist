@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Captions, Eye, Ear, MonitorSmartphone, ShieldCheck, Sparkles } from "lucide-react";
+import { Captions, Castle, Eye, Ear, KeyRound, MonitorSmartphone, PartyPopper, ShieldCheck, Sparkles, Users } from "lucide-react";
 import { Candle } from "../design/Candle.tsx";
 import { DeviceShell } from "../design/DeviceShell.tsx";
 import { Ornament } from "../design/Ornament.tsx";
@@ -27,6 +27,7 @@ export function Landing() {
     <>
       <Hero />
       <HowItWorks />
+      <WhoItsFor />
       <Vessels />
       <Resurrection />
       <Folklore />
@@ -67,8 +68,9 @@ function Hero() {
             <span>They need a vessel.</span>
           </h1>
           <p className="hero__lede">
-            Turn the phones, laptops and tablets you already own into one connected haunting. A ghost that remembers you, moves between your screens,
-            and comes back when you switch one off.
+            A reusable engine for screen-based Halloween experiences. Build a haunting, or start from a built-in story, and run it on the phones, laptops
+            and tablets already in the room. Guests join by QR code, with no app or account. One ghost moves between the screens, remembers names, and comes
+            back when a device goes dark.
           </p>
           <div className="hero__ctas">
             {!live && (
@@ -87,8 +89,14 @@ function Hero() {
           {phonePanel && <PhoneJoinPanel onClose={() => setPhonePanel(false)} />}
           {!live && !isPhone && (
             <p className="hero__note">
-              <span className="pill pill--preview">Preview</span>
-              {engine === null ? "Checking for the live engine…" : "The live engine isn't running here, so this is an animation on one page. With the engine, your real phone joins by QR code."}
+              {engine === null ? (
+                "Checking for the live engine…"
+              ) : (
+                <>
+                  <span className="pill pill--preview">Preview</span>
+                  The live engine isn't running here, so this is an animation on one page. With the engine, your real phone joins by QR code.
+                </>
+              )}
             </p>
           )}
         </div>
@@ -301,6 +309,61 @@ function Folklore() {
 
 /* ------------------------------------------------------------------ */
 
+function WhoItsFor() {
+  const items = [
+    {
+      icon: <PartyPopper size={20} />,
+      title: "Event organisers",
+      text: "Halloween parties, school, library and office events. Build a 6 to 10 minute haunting, invite each device by QR and run it from the Control room.",
+    },
+    {
+      icon: <Castle size={20} />,
+      title: "Haunted attractions",
+      text: "Put the portrait on a TV and let visitors' phones become detectors. The host can move the spirit, give devices roles, and cut off or restore any screen live.",
+    },
+    {
+      icon: <KeyRound size={20} />,
+      title: "Escape-room designers",
+      text: "Puzzles are split across devices by role and checked by the engine, and every custom story is proved finishable before it runs.",
+    },
+    {
+      icon: <Users size={20} />,
+      title: "Families and friends",
+      text: "Two ready-made stories and a one-laptop demo. Each person picks Friendly or Haunted for their own screen.",
+    },
+  ];
+  return (
+    <section className="section container" aria-labelledby="who-title">
+      <header className="section__head">
+        <p className="eyebrow">Who runs a haunting</p>
+        <h2 id="who-title" className="display section__title">
+          One engine, any story, any room
+        </h2>
+        <Ornament />
+      </header>
+      <ul className="tenets">
+        {items.map((it) => (
+          <li key={it.title} className="tenets__item">
+            <span className="tenets__icon" aria-hidden="true">
+              {it.icon}
+            </span>
+            <div>
+              <h3>{it.title}</h3>
+              <p className="muted">{it.text}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="section__aside whisper">
+        Stories are data, not code: up to 16 devices per haunting. Puzzle answers are checked by the engine but are not hidden from someone who inspects the
+        page, so it suits play rather than prizes.
+      </p>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+
 function EveryoneCanPlay() {
   const items = [
     { icon: <Eye size={20} />, title: "Friendly or Haunted", text: "Each person picks their own intensity. Both see every clue and play the same story together." },
@@ -347,8 +410,8 @@ function FinalCall() {
         <Link to="/architect" className="btn btn--primary">
           Create a haunting
         </Link>
-        <Link to="/lab" className="btn">
-          Try the vessels on one screen
+        <Link to="/demo" className="btn">
+          Play the one-laptop demo
         </Link>
       </div>
     </section>
@@ -361,9 +424,6 @@ function Footer() {
       <div className="container footer__inner">
         <span className="footer__brand">Poltergeist · The Haunt Engine</span>
         <nav aria-label="Footer">
-          <a href="https://github.com/" rel="noreferrer">
-            Source on GitHub
-          </a>
           <Link to="/lab">Vessel lab</Link>
         </nav>
         <p className="footer__fine">

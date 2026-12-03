@@ -11,3 +11,48 @@ Real events only, newest last. Each entry: date/time (IST), tool, what happened,
 - Dec 3 · Claude Code · Read Kiro's updated design (prompt, latestDialogue, activePuzzles). Updated content and live screens to match; recorded remaining open items in docs/integration-requests.md. Masquerade rewritten with souling puzzle; full dialogue coverage; 3 new Architect puzzles; StoryGraph; /demo virtual-device page; unified state screens; Grimoire claims checked against Wikipedia (Britannica blocked) and citations switched.
 - Dec 3 · Claude Code · Integrated Kiro's real shared exports: migrated both stories to the real schema (title, puzzle role/interaction; meta files removed), rebuilt the Architect library/builder (dial/choice/text + ritual; 98 generated stories pass schema + completability checks), switched hooks to snapshotGuard/eventGuard/lastSaid/activePuzzles, removed the src/live typecheck exclusion, enabled /join/:sessionId, /host/:sessionId, /demo, wired Architect Inspect/Summon. Added npm run validate:content and check:architect.
 - Dec 3 · Claude Code · Release-readiness: real-engine story tests (20/20), validateExperience in builder/content checks, LAN QR addresses, mobile/a11y sweep fixes (overflow, tap targets, contrast), Control-room missing-role warning, security + dependency review, README, deploy guide, e2e checklist, credits. Not committed (user commits manually).
+
+## Dec 3, 2026 (afternoon): first live run on Kiro's socket server, submission drafts (Claude Code)
+- Kiro attached `attachRealtime` (uncommitted, Kiro's tasks 10, 13, 16–18 still open). `npm test`: 40 files, 323 tests
+  passed (04:53).
+- Live in two browser tabs on the Mac (no physical phone yet): pairing, knock migration laptop→phone, per-device
+  Friendly/Haunted, refresh rejoin as the same vessel, tab closed → resurrection on the laptop after the grace period,
+  nickname remembered afterwards. One-laptop demo: Hollow Lantern with sever/restore mid-story and Masquerade Guest to
+  the end. Architect story summoned and played to the end with the Control room.
+- Production build on port 3099: restarting the server now shows "The last haunting ended" on the demo and landing
+  stage (previously a stale "running" screen).
+- Fixed 9 client/content bugs found in the run (list in `docs/e2e-checklist.md`).
+- Folklore citations moved to institutional sources first (National Museum of Ireland, Historic Environment Scotland,
+  National Records of Scotland, Traditional Ballad Index), each read before citing; wording adjusted to match.
+- Landing copy now states plainly what the game is, who it is for and what you need; final button goes to the live demo;
+  removed a placeholder GitHub link.
+- New: `docs/demo-script.md`, `docs/submission-draft.md`, `docs/recording-checklist.md` (pending items marked).
+- Dec 3 (evening) · Claude Code · Built the Local fallback (no network) on Kiro's exported `validateExperience`, `createSessionState`, `registerVessel`, `reduce`, `projectForHost`/`projectForVessel`: `client/src/live/local/localHaunt.ts` hosts them in the tab and speaks the same socket events, selected through a small transport context (`client/src/live/transport.tsx`) used by `useLink`/`useHostSession`. `/demo` offers it when the server is unreachable; the engine probe now requires a real Engine.IO handshake. New `npm run test:fallback` (both stories + 3 Architect stories, with sever → grace → recovery → restore, per-device intensity, nickname memory, no answers in snapshots): 5/5. Played both stories to the end in Chrome via the fallback (one with no server running). Landing repositioned as a reusable platform (new "Who runs a haunting" section). Verified Kiro's proxy-aware rate limiting (#15) in code and tests. Submission docs reviewed for overclaims (browser tabs vs physical phone kept apart); GitHub + Render steps rewritten.
+- Dec 3 (19:02 IST) · Kiro · Soul Engine implementation — final engineering pass.
+  - Spec: `.kiro/specs/soul-engine/` (requirements.md, design.md, tasks.md, tasks.meta.json). Steering: six files in `.kiro/steering/` (product, tech, structure, testing, engine-invariants, accessibility-security).
+  - Shipped: `shared/` schemas, protocol, reducer, projections, `validateExperience`, `registerVessel`; `server/src/sessions` store, command queue, expiry sweeper, presence; `server/src/sockets` gateway, `attachRealtime`, `clientKey`. The only change to existing server code is the hook-in in `server/src/index.ts` (5 lines added).
+  - Final run now: `npm test` → Test Files 50 passed (50), Tests 486 passed (486), Duration 4.75s. `npm run typecheck` → the shared, server and client `tsc --noEmit` runs printed no errors.
+  - Tests: 21 `*.property.test.ts` files (19 in `shared/src/engine/properties/`, 2 in `server/src/sessions/`). 8 `*.integration.test.ts` files in `server/src/sockets/` (basic, gateway, reconnection, resurrection, simultaneous, memory, inputBounds, final.verify).
+  - Findings fixed: pause left the ghost on a dead vessel; the gateway's 16 KB cap is now enforced before parsing; rejoin always submits `vesselConnected`; zod bounds added on inputs.
+  - Contract changes: listed in the Contract change log at the end of `.kiro/specs/soul-engine/design.md`.
+  - Hook: `.kiro/hooks/engine-tests-on-save.json` (runs tests and typecheck on saving engine files). Its firing inside the IDE has not been observed yet.
+  - Dependency advisories: zod has no fix within the allowed version range; deferred.
+  - Open: confirm Render's `X-Forwarded-For` semantics after deploy; test on a real phone; capture the hook firing.
+
+## Dec 3 (night): release preparation (Claude Code)
+- **#18 static caching**, applied after Kiro confirmed it was done with `server/src/index.ts` (static-file block and
+  health route only; `attachRealtime` untouched). Checked with `curl` on `npm start`: `/assets/*` immutable for 1 year,
+  HTML `no-cache`, `/api/health` and `/socket.io` `no-store`, a missing asset gives 404 instead of the HTML page.
+- **Preview labels:** the hero no longer shows "Preview" while it is still checking for the engine. The header's
+  Control room link opens a sample tour; it now says so, links to the real Control room (Create → Summon), and its
+  Start / Pause / End buttons, which did nothing, are disabled.
+- **Keyboard and accessibility:** automated checks on `/`, `/architect`, `/demo`, `/control` and `/lab` (accessible
+  names, labelled inputs, no positive tabindex, one h1, no skipped heading levels) found nothing. Keyboard-only run of
+  `/demo?mode=local`: Begin, then knock with Enter, moved the spirit. Fixed: focus fell back to the top of the page
+  after Begin (now moves to the host controls); text-input focus ring made stronger. No screen-reader test was done.
+- **Clean checkout:** the 220 files that would be committed, copied to an empty folder: `npm ci --include=dev`, build,
+  typecheck and `npm test` (50 files, 486 tests) pass; `RENDER=true npm start` serves health, the Socket.IO handshake
+  and the app.
+- **Repo hygiene:** no credentials, personal email or local paths in those files; no logs, temp files or build output.
+- Final checks: typecheck 0 errors; `npm test` 50 files / 486 tests; content 2/2; Architect 98 valid, 0 failed;
+  stories 20/20; fallback 5/5; build OK.

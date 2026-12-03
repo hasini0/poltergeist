@@ -246,7 +246,7 @@ export function LiveVessel({
             spiritName={view.spirit.name}
             whisper={here ? line : undefined}
             onKnock={onKnock}
-            knockProgress={knockCount > 0 ? { count: Math.min(knockCount, RITUAL.knocks), needed: RITUAL.knocks } : undefined}
+            knockProgress={knockCount > 1 ? { count: Math.min(knockCount, RITUAL.knocks), needed: RITUAL.knocks } : undefined}
           />
         )}
         {view.role === "detector" && (

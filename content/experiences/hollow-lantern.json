@@ -623,7 +623,7 @@
           "id": "d-heard-h",
           "mood": "friendly",
           "intensity": "haunted",
-          "text": "{{nickname}}… you heard me. Now say it. Say my name."
+          "text": "You heard me, {{nickname}}. Now say it. Say my name."
         },
         {
           "id": "d-heard-f",
@@ -635,7 +635,7 @@
           "id": "d-heard-hc",
           "mood": "curious",
           "intensity": "haunted",
-          "text": "{{nickname}}… you heard me. Now say it. Say my name."
+          "text": "You heard me, {{nickname}}. Now say it. Say my name."
         },
         {
           "id": "d-heard-fc",
@@ -647,25 +647,25 @@
           "id": "d-heard-suspicious-h",
           "mood": "suspicious",
           "intensity": "haunted",
-          "text": "{{nickname}}… you heard me. Now say it. Say my name."
+          "text": "You heard me, {{nickname}}. Now say it. Say my name."
         },
         {
           "id": "d-heard-angry-h",
           "mood": "angry",
           "intensity": "haunted",
-          "text": "{{nickname}}… you heard me. Now say it. Say my name."
+          "text": "You heard me, {{nickname}}. Now say it. Say my name."
         },
         {
           "id": "d-heard-frightened-h",
           "mood": "frightened",
           "intensity": "haunted",
-          "text": "{{nickname}}… you heard me. Now say it. Say my name."
+          "text": "You heard me, {{nickname}}. Now say it. Say my name."
         },
         {
           "id": "d-heard-released-h",
           "mood": "released",
           "intensity": "haunted",
-          "text": "{{nickname}}… you heard me. Now say it. Say my name."
+          "text": "You heard me, {{nickname}}. Now say it. Say my name."
         },
         {
           "id": "d-heard-suspicious-f",
@@ -932,12 +932,12 @@
     {
       "id": "f-jack-o-lantern",
       "title": "The jack-o'-lantern",
-      "source": "Wikipedia, \"Jack-o'-lantern\""
+      "source": "National Museum of Ireland, \"Ghost turnip\" (F1943.350)"
     },
     {
       "id": "f-samhain",
       "title": "Samhain",
-      "source": "Wikipedia, \"Samhain\""
+      "source": "Historic Environment Scotland, \"Samhainn and the Scottish traditions of Hallowe'en\""
     }
   ]
 }

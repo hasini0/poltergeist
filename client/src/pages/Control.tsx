@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { Link } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
 import { Laptop, Pause, Play, Power, RotateCcw, Smartphone, Square, Tablet } from "lucide-react";
 import { Ghost } from "../spirit/Ghost.tsx";
@@ -22,23 +23,27 @@ export function Control() {
           <p className="eyebrow">Haunt Control</p>
           <h1 className="display page-head__title">The Curse of the Hollow Lantern</h1>
           <div className="page-head__row">
-            <span className="pill pill--preview">Preview data, no live session</span>
+            <span className="pill pill--preview">Sample tour · not a live session</span>
             <span className="pill">
               Act {actIndex + 1} of {PREVIEW_ACTS.length}: {PREVIEW_ACTS[actIndex]}
             </span>
           </div>
+          <p className="control__tour-note">
+            This page shows the layout with sample data. A real Control room opens when you summon a haunting:{" "}
+            <Link to="/architect">Create a haunting → Summon</Link>.
+          </p>
         </div>
-        <div className="control__buttons" role="group" aria-label="Session controls">
-          <button type="button" className="btn btn--small">
+        <div className="control__buttons" role="group" aria-label="Session controls (sample, disabled)">
+          <button type="button" className="btn btn--small" disabled>
             <Play size={14} aria-hidden="true" /> Start
           </button>
-          <button type="button" className="btn btn--small">
+          <button type="button" className="btn btn--small" disabled>
             <Pause size={14} aria-hidden="true" /> Pause
           </button>
           <button type="button" className="btn btn--small" onClick={h.reset}>
             <RotateCcw size={14} aria-hidden="true" /> Reset
           </button>
-          <button type="button" className="btn btn--small btn--dread">
+          <button type="button" className="btn btn--small btn--dread" disabled>
             <Square size={14} aria-hidden="true" /> End
           </button>
         </div>

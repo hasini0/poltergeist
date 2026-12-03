@@ -13,7 +13,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { eventGuard, snapshotGuard } from "@poltergeist/shared";
 import type { AttachAck, ClientCommand, DomainEvent, EngineError, HostView, Snapshot, VesselView } from "@poltergeist/shared";
-import { ACK_TIMEOUT_MS, makeId, openSocket, type HauntSocket } from "./socket.ts";
+import { ACK_TIMEOUT_MS, makeId, type HauntSocket } from "./socket.ts";
+import { useTransport } from "./transport.tsx";
 
 export type LinkStatus =
   | "idle" // not started
@@ -78,6 +79,7 @@ export function useLink<E extends Expect>(expect: E, { enabled, attach, onDenied
   attachRef.current = attach;
   const deniedRef = useRef(onDenied);
   deniedRef.current = onDenied;
+  const transport = useTransport();
 
   const resetTracking = () => {
     revRef.current = null;
@@ -128,7 +130,7 @@ export function useLink<E extends Expect>(expect: E, { enabled, attach, onDenied
     sessionRef.current = null;
     resetTracking();
     setView(null);
-    const socket = openSocket();
+    const socket = transport.open();
     socketRef.current = socket;
     let failed = 0;
     setStatus("connecting");
@@ -182,7 +184,7 @@ export function useLink<E extends Expect>(expect: E, { enabled, attach, onDenied
       socket.disconnect();
       socketRef.current = null;
     };
-  }, [enabled, applySnapshot, offer]);
+  }, [enabled, applySnapshot, offer, transport]);
 
   const send = useCallback<Link<E>["send"]>(async (command) => {
     const socket = socketRef.current;

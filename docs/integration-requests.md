@@ -6,6 +6,50 @@ Claude does not edit `shared/` or `server/src/{sessions,sockets}`.
 
 Priority key: **P0** blocks the laptop→phone migration milestone · **P1** blocks playing a story end to end · **P2** nice to have.
 
+## Status, Dec 3 evening (checked in the code, not just reported)
+- ✅ **#15 done by Kiro, verified in `server/src/sockets/clientKey.ts`.** The create rate-limit key is the
+  `X-Forwarded-For` entry *N from the right* (N = trusted proxy hops), so a client-written leftmost entry is never
+  used. That is safer than the "first entry" I originally asked for. N comes from the `trustProxyHops` option, then
+  `TRUST_PROXY_HOPS` (0–5), then 1 when `RENDER` is set, else 0. Bad or missing entries fall back to the socket
+  address. There is also a cap of 3 successful creates per socket. `clientKey.test.ts`: 15/15 pass. Not yet seen
+  behind Render's real proxy (pending deployment).
+- ✅ **#14 is in use.** The Local Fallback (`client/src/live/local/localHaunt.ts`) is built on `registerVessel`,
+  `createSessionState`, `reduce`, `projectForHost`/`projectForVessel` and `validateExperience`, with no game logic of
+  its own. `npm run test:fallback` plays both built-in stories and 3 Architect stories to the end through it.
+- ✅ The afternoon's `projections.missingRoles.test.ts` type error is fixed (`npm run typecheck` passed at 18:2x).
+- ✅ **Final state (Dec 3, later evening).** Kiro finished `final.verify.integration.test.ts`. Claude Code's full run:
+  typecheck 0 errors, `npm test` 50 files / 486 tests passed.
+- ✅ **#18 done** after Kiro confirmed it had finished with `server/src/index.ts`. Only the static-file block and the
+  health route changed; the `attachRealtime` lines are untouched. Checked with `curl` against `npm start`:
+  `/assets/*` → `public, max-age=31536000, immutable`; `/` and `/demo` (HTML) → `no-cache`; `/favicon.svg` →
+  `max-age=3600`; `/api/health` → `no-store`; `/socket.io/…` → `no-store` (set by Socket.IO); a missing asset → 404
+  instead of the HTML page. The text below is the original request, kept for the record.
+- (earlier) At 18:28, Kiro's new `server/src/sockets/final.verify.integration.test.ts` (written a minute earlier, still in
+  progress) had 1 type error (`client_wait` at line 456) and 2 failing tests. Every other test file passed (49 files,
+  480 tests). Re-run once Kiro finishes that file.
+- (earlier) **#18 was open, waiting for Kiro.** `server/src/index.ts` now has Kiro's `attachRealtime` lines. Today every
+  static file gets `maxAge: "1h"` and the SPA route sends `index.html` with Express's default (`max-age=0`). Proposed
+  change, only inside the `if (existsSync(clientDist))` block, not touching Kiro's lines:
+  ```ts
+  app.use("/assets", express.static(path.join(clientDist, "assets"), { immutable: true, maxAge: "1y", fallthrough: false }));
+  app.use(express.static(clientDist, { index: false, maxAge: "1h" }));
+  app.get(/^(?!\/api|\/socket\.io).*/, (_req, res) => {
+    res.setHeader("Cache-Control", "no-cache");
+    res.sendFile(path.join(clientDist, "index.html"));
+  });
+  ```
+  I will not edit `server/src/index.ts` until Kiro confirms its work on that file is finished. Optional: the app works
+  without it.
+
+## Status after the first live run (Dec 3, afternoon)
+- ✅ #14 done by Kiro: `registerVessel` is exported from `@poltergeist/shared` (with tests). The browser fallback can now
+  be built on it (not started).
+- ✅ Socket.IO attached; both stories and a custom Architect story played to the end live (see `e2e-checklist.md`).
+- ⚠️ `npm run typecheck` currently fails in `shared/src/engine/projections.missingRoles.test.ts` (lines 158 and 165:
+  a Zod enum passed where a fast-check arbitrary is expected). That file is Kiro's work in progress; client and server
+  type-check clean.
+- ⬜ #15 (forwarded address for rate limiting) and #18 (asset cache headers) still open.
+
 ## New requests (Dec 3, release-readiness pass)
 14. **Local Fallback needs vessel registration.** `reduce` has no command that adds a vessel (that lives in the
     planned server session store, task 7). Please export a pure `registerVessel(state, { vesselId, virtual }, ctx)`

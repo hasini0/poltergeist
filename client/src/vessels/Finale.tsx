@@ -52,10 +52,13 @@ export function Finale({ spiritName, line, pages, intensity }: FinaleProps) {
               )}
               <p className="finale__source">
                 Source:{" "}
-                {p.sources.map((s) => (
-                  <a key={s.url} href={s.url} target="_blank" rel="noreferrer">
-                    {s.label}
-                  </a>
+                {p.sources.map((s, i) => (
+                  <span key={s.url}>
+                    {i > 0 && " · "}
+                    <a href={s.url} target="_blank" rel="noreferrer">
+                      {s.label}
+                    </a>
+                  </span>
                 ))}
               </p>
             </article>

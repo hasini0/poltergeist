@@ -1,18 +1,20 @@
 /**
- * LIVE one-laptop demo (/demo). Three virtual vessels + a host on ONE page, each a separate real
- * Socket.IO connection to the live server (`virtual: true`). Same protocol, same engine as real phones.
- * If the server is unreachable this page says so; the in-browser Local Fallback is blocked on an exported
- * initial-state factory (docs/integration-requests.md #7).
+ * One-laptop demo (/demo). Three virtual vessels + a host on ONE page.
+ * - Live engine (primary): each frame is a separate real Socket.IO connection to the server (`virtual: true`).
+ * - Local fallback (/demo?mode=local): only for when the server can't be reached. The same shared engine
+ *   (validateExperience, createSessionState, registerVessel, reduce, projections) runs in this tab behind
+ *   the same socket protocol (live/local/localHaunt.ts). No network, no other devices, nothing persisted.
  */
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import { Power, RotateCcw, Sparkles } from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
+import { Power, RotateCcw, Sparkles, WifiOff } from "lucide-react";
 import type { VesselRole } from "@poltergeist/shared";
 import { DeviceShell, type DeviceKind } from "../design/DeviceShell.tsx";
 import { usePrefs } from "../prefs/PrefsContext.tsx";
 import { launchSpiritTrail } from "../spirit/spiritTrail.ts";
 import { VesselSevered } from "../vessels/VesselSevered.tsx";
 import { BUILT_INS } from "./story.ts";
+import { LocalTransport, useTransport } from "./transport.tsx";
 import { useEngineAvailable } from "./useEngineAvailable.ts";
 import { useHostSession } from "./useHostSession.ts";
 import { useVesselSession } from "./useVesselSession.ts";
@@ -26,6 +28,20 @@ const SLOTS: { slot: string; role: VesselRole; device: DeviceKind; label: string
 ];
 
 export function VirtualDemo() {
+  const [params, setParams] = useSearchParams();
+  const local = params.get("mode") === "local";
+  const setLocal = (on: boolean) => setParams(on ? { mode: "local" } : {}, { replace: true });
+  return local ? (
+    <LocalTransport key="local">
+      <DemoStage onUseLocal={() => setLocal(true)} onUseLive={() => setLocal(false)} />
+    </LocalTransport>
+  ) : (
+    <DemoStage key="live" onUseLocal={() => setLocal(true)} onUseLive={() => setLocal(false)} />
+  );
+}
+
+function DemoStage({ onUseLocal, onUseLive }: { onUseLocal: () => void; onUseLive: () => void }) {
+  const local = useTransport().kind === "local";
   const { intensity, reducedMotion } = usePrefs();
   const [storyId, setStoryId] = useState<string>("hollow-lantern");
   const story = BUILT_INS[storyId]!;
@@ -63,22 +79,60 @@ export function VirtualDemo() {
     [host.link, ids.join("|"), reducedMotion, intensity], // eslint-disable-line react-hooks/exhaustive-deps
   );
 
-  const begin = () => host.create({ experience: story, intensity });
+
+  // The server no longer knows this session (it restarted, slept or expired): say so and offer a new one.
+  const [endedNote, setEndedNote] = useState(false);
+  useEffect(() => {
+    if (host.link.status !== "denied" && host.link.status !== "expired") return;
+    setEndedNote(true);
+    host.end();
+  }, [host.link.status]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // When "Begin" is pressed it disappears; keep keyboard focus on the page instead of dropping it to <body>.
+  const hostPanel = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (creds && (document.activeElement === document.body || !document.activeElement)) hostPanel.current?.focus();
+  }, [creds]);
+
+  const begin = () => {
+    setEndedNote(false);
+    void host.create({ experience: story, intensity });
+  };
   const engine = useEngineAvailable();
-  const unreachable = engine === false || host.link.status === "offline" || !!host.createError;
+  const unreachable = !local && (engine === false || host.link.status === "offline" || (!!host.createError && host.createError.code === "internal"));
+  const canBegin = local || engine === true;
 
   return (
     <div className="container lab">
       <header className="page-head">
         <p className="eyebrow">One-laptop demo</p>
-        <h1 className="display page-head__title">Three virtual devices, one live haunting</h1>
+        <h1 className="display page-head__title">{local ? "Three simulated devices, one haunting in this tab" : "Three virtual devices, one live haunting"}</h1>
         <div className="page-head__row">
-          <span className="pill pill--live">Live engine · virtual devices</span>
+          {local ? (
+            <span className="pill pill--local">
+              <WifiOff size={13} aria-hidden="true" /> Local fallback · no network
+            </span>
+          ) : unreachable ? (
+            <span className="pill pill--dread">Live engine unavailable</span>
+          ) : (
+            <span className="pill pill--live">Live engine · virtual devices</span>
+          )}
         </div>
-        <p className="muted lab__lede">
-          Each frame below is a separate connection to the real server, exactly like a separate phone. Knock, tune and answer inside the frames; sever one to see
-          the spirit come back somewhere else.
-        </p>
+        {local ? (
+          <p className="muted lab__lede">
+            The server isn't used here. The same story engine runs inside this browser tab, and each frame is a separate simulated device. Knock, tune and
+            answer inside the frames; sever one to see the spirit come back somewhere else. Phones can't join in this mode, and the haunting ends when you leave
+            the page.{" "}
+            <button type="button" className="linklike" onClick={onUseLive}>
+              Use the live engine instead
+            </button>
+          </p>
+        ) : (
+          <p className="muted lab__lede">
+            Each frame below is a separate connection to the real server, exactly like a separate phone. Knock, tune and answer inside the frames; sever one to
+            see the spirit come back somewhere else.
+          </p>
+        )}
       </header>
 
       {!creds && (
@@ -93,20 +147,40 @@ export function VirtualDemo() {
               ))}
             </select>
           </label>
-          <button type="button" className="btn btn--primary" onClick={begin} disabled={host.creating || engine !== true}>
+          <button type="button" className="btn btn--primary" onClick={begin} disabled={host.creating || !canBegin}>
             <Sparkles size={16} aria-hidden="true" /> {host.creating ? "Summoning…" : "Begin the haunting"}
           </button>
-          {unreachable && (
-            <p className="lab__status" role="alert">
-              The live engine isn't running here, so the demo can't start. You can still try the <Link to="/lab">visual preview</Link> (animation only, no engine).
+          {!local && engine === null && <span className="lab__status">Checking for the live engine…</span>}
+          {endedNote && !unreachable && (
+            <p className="lab__status" role="status">
+              The last haunting ended: the server restarted or the session expired. Begin a new one.
             </p>
+          )}
+          {unreachable && (
+            <div className="lab__fallback" role="alert">
+              <p>The live server can't be reached, so phones can't join right now.</p>
+              <button type="button" className="btn btn--primary" onClick={onUseLocal}>
+                <WifiOff size={16} aria-hidden="true" /> Play the local fallback (no network)
+              </button>
+              <p className="muted">
+                The same story engine runs in this tab instead. Or try the <Link to="/lab">visual preview</Link> (animation only).
+              </p>
+            </div>
+          )}
+          {!local && !unreachable && (
+            <button type="button" className="btn btn--small btn--quiet" onClick={onUseLocal}>
+              <WifiOff size={13} aria-hidden="true" /> No network? Local fallback
+            </button>
           )}
         </div>
       )}
 
       {creds && (
-        <div className="lab__controls panel" role="group" aria-label="Host controls">
-          <span className="lab__status">{hv ? `${hv.title} · ${hv.phase}` : "Connecting…"}</span>
+        <div ref={hostPanel} tabIndex={-1} className="lab__controls panel" role="group" aria-label="Host controls">
+          <span className="lab__status">
+            {hv ? `${hv.title} · ${hv.phase}` : "Connecting…"}
+            {local && " · local fallback"}
+          </span>
           {SLOTS.map((s, i) => {
             const v = ids[i] ? hv?.vessels.find((x) => x.vesselId === ids[i]) : undefined;
             if (!v) return null;

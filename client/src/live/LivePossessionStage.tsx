@@ -25,7 +25,7 @@ const STORY = BUILT_INS["hollow-lantern"]!; // validated with the shared Experie
 
 export function LivePossessionStage({ onUnavailable }: { onUnavailable: () => void }) {
   const { intensity, reducedMotion } = usePrefs();
-  const host = useHostSession(hostStore.last());
+  const host = useHostSession(hostStore.last("stage"), "stage");
   const hv = host.link.view;
 
   // The laptop's own Portrait vessel joins with the same invitation the phone will use.
@@ -72,8 +72,19 @@ export function LivePossessionStage({ onUnavailable }: { onUnavailable: () => vo
   const qrUrl = useMemo(() => (host.creds ? joinUrl(host.creds.joinPath) : ""), [host.creds]);
   const [copied, setCopied] = useState(false);
 
-  const summon = () =>
-    host.create({ experience: STORY, intensity });
+
+  // The server no longer knows this session (it restarted, slept or expired): say so and offer a new one.
+  const [endedNote, setEndedNote] = useState(false);
+  useEffect(() => {
+    if (host.link.status !== "denied" && host.link.status !== "expired") return;
+    setEndedNote(true);
+    host.end();
+  }, [host.link.status]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const summon = () => {
+    setEndedNote(false);
+    void host.create({ experience: STORY, intensity });
+  };
 
   const possess = () => {
     if (!phone || !hv) return;
@@ -153,7 +164,7 @@ export function LivePossessionStage({ onUnavailable }: { onUnavailable: () => vo
       </div>
       <p className="hero__note" role="status">
         <span className="pill pill--live">Live engine</span>
-        {statusText(host.link.status, !!phone, ghostOnPhone)}
+        {endedNote && !host.creds ? "The last haunting ended: the server restarted or it expired. Possess your phone again to start a new one." : statusText(host.link.status, !!phone, ghostOnPhone)}
       </p>
     </div>
   );

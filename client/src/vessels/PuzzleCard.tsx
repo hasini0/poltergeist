@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import "./puzzle.css";
 
 interface PuzzleCardProps {
@@ -17,6 +17,7 @@ interface PuzzleCardProps {
 /** Answer area for a puzzle. The verdict always comes from the engine; this only collects input. */
 export function PuzzleCard({ prompt, interaction, choices, hint, elsewhere, onSubmit, disabled }: PuzzleCardProps) {
   const [answer, setAnswer] = useState("");
+  const inputId = useId();
   const [state, setState] = useState<"idle" | "sending" | "wrong" | "error">("idle");
   const [showHint, setShowHint] = useState(false);
 
@@ -34,7 +35,7 @@ export function PuzzleCard({ prompt, interaction, choices, hint, elsewhere, onSu
 
   return (
     <form className="puzzle-card" onSubmit={submit} data-state={state}>
-      {elsewhere && <p className="puzzle-card__elsewhere">The {elsewhere} is gone, so this puzzle moved here.</p>}
+      {elsewhere && <p className="puzzle-card__elsewhere">No {elsewhere} is connected, so this puzzle appears here.</p>}
       <p className="puzzle-card__prompt">{prompt}</p>
 
       {interaction === "choice" && choices?.length ? (
@@ -47,9 +48,10 @@ export function PuzzleCard({ prompt, interaction, choices, hint, elsewhere, onSu
         </div>
       ) : (
         <>
-          <label className="field">
+          <label className="field" htmlFor={inputId}>
             <span className="field__label">{interaction === "dial" ? "Frequency (MHz)" : "Your answer"}</span>
             <input
+              id={inputId}
               className="input"
               value={answer}
               inputMode={interaction === "dial" ? "decimal" : "text"}

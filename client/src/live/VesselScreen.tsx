@@ -173,6 +173,21 @@ export function LiveVessel({
   );
 
   const puzzles = useMemo(() => puzzlesFor(view), [view]);
+  // Inside a small device frame, bring a newly opened question into view so its answer box is never hidden.
+  const rootRef = useRef<HTMLDivElement>(null);
+  const openIds = puzzles.filter((p) => p.status === "available").map((p) => p.id).join("|");
+  useEffect(() => {
+    if (!embedded || !openIds) return;
+    const t = window.setTimeout(() => {
+      const box = rootRef.current?.querySelector<HTMLElement>(".puzzle-card input, .puzzle-card button");
+      const screen = rootRef.current?.closest<HTMLElement>(".device__screen");
+      if (!box || !screen || screen.scrollHeight <= screen.clientHeight) return;
+      const r = box.getBoundingClientRect();
+      const mid = r.top + r.height / 2 - screen.getBoundingClientRect().top + screen.scrollTop;
+      screen.scrollTo({ top: Math.max(0, mid - screen.clientHeight / 2), behavior: "smooth" });
+    }, 600);
+    return () => clearTimeout(t);
+  }, [embedded, openIds]);
   const stations = useMemo(() => stationsFrom(view), [view]);
   const dialPuzzle = view.role === "radio" ? puzzles.find((p) => p.interaction === "dial" && p.status === "available") : undefined;
 
@@ -233,7 +248,7 @@ export function LiveVessel({
   const portraitIdle = view.role === "portrait" && here && view.phase === "running" && !puzzles.some((p) => p.status === "available" && p.role === "portrait");
 
   return (
-    <div className={`vs ${embedded ? "vs--embedded" : ""}`} data-intensity={look}>
+    <div ref={rootRef} className={`vs ${embedded ? "vs--embedded" : ""}`} data-intensity={look}>
       <VesselHaunt view={view} onEvent={link.onEvent} live={link.status === "live"} embedded={embedded} mine={mine} ownAmbient={!embedded} />
       {!embedded && (
         <header className="vs__bar">

@@ -685,7 +685,7 @@ export interface ClientToServerEvents {
 }
 ```
 
-The client constructs `io(url)` typed as `Socket<ServerToClientEvents, ClientToServerEvents>`. All of these payload/ack schemas are Zod schemas exported from `shared/protocol/socket.ts`.
+The client constructs `io(url)` typed as `Socket<ServerToClientEvents, ClientToServerEvents>`. All of these payload/ack schemas are Zod schemas exported from `shared/src/protocol/socket.ts`.
 
 ### `attachRealtime`
 
@@ -1058,7 +1058,7 @@ export function registerVessel(
 
 ## Testing Strategy
 
-A Kiro hook, `.kiro/hooks/engine-tests-on-save.json` (v1 format, `PostFileSave`, `command` action), is configured to run `npm test` and `npm run typecheck` when engine files are saved and to write the result to `/tmp/poltergeist-engine-hook.log`; it needs a trusted workspace and a new agent session, and its firing has not yet been observed. Dual approach: fast-check **properties** for universal invariants (pure engine) and **example/integration** tests for concrete behaviour and the socket layer. Properties run with explicit `numRuns` (100 for pure-engine checks, fewer for socket-backed ones). Shared arbitraries (commands, role-valid command sequences, the two experience fixtures) live in one helper file under `shared/src/__fixtures__/`. Each property test is tagged `Feature: soul-engine, Property N: <text>`. The whole suite must finish `npm test` in under 30 s; timers are driven by the injected `Clock`; socket tests use real Socket.IO clients on an ephemeral port and close every socket/server in teardown. The named fast-check properties are specified in the Correctness Properties section below.
+A Kiro hook, `.kiro/hooks/engine-tests-on-agent-stop.json` (v1 format, `Stop` trigger, `command` action), runs `npm test` and `npm run typecheck` when an agent turn ends and writes the result to `/tmp/poltergeist-agent-stop-hook.log`. It replaced the earlier `engine-tests-on-save.json` (`PostFileSave`), which never fired. It needs a trusted workspace and a new agent session, and its firing has not yet been observed. Dual approach: fast-check **properties** for universal invariants (pure engine) and **example/integration** tests for concrete behaviour and the socket layer. Properties run with explicit `numRuns` (100 for pure-engine checks, fewer for socket-backed ones). Shared arbitraries (commands, role-valid command sequences, the two experience fixtures) live in one helper file under `shared/src/__fixtures__/`. Each property test is tagged `Feature: soul-engine, Property N: <text>`. The whole suite must finish `npm test` in under 30 s; timers are driven by the injected `Clock`; socket tests use real Socket.IO clients on an ephemeral port and close every socket/server in teardown. The named fast-check properties are specified in the Correctness Properties section below.
 
 ## Correctness Properties
 
@@ -1242,4 +1242,5 @@ None. The requirements, steering, existing scaffold and client dependencies (`so
 | Dec 3 2026 | Heartbeat defaults confirmed: `pingInterval` 5000 ms, `pingTimeout` 8000 ms (13 s worst case), overridable through `RealtimeOptions` | Matches the 15 s network-failure budget | user (implementation-driven; flagged to Claude) |
 | Dec 3 2026 | `validateExperience` known gaps: nested objects strip unknown keys instead of rejecting them (only the top-level Experience is `.strict()`); the cycle check follows `onEnter` `goToNode` jumps only, and the runtime `MAX_AUTO_STEPS` = 32 cap guards every other automatic chain | Documented limitation, not a contract change | user (implementation-driven; flagged to Claude) |
 | Dec 3 2026 | Kiro hook `.kiro/hooks/engine-tests-on-save.json` (v1 format, `PostFileSave`) runs `npm test` and `npm run typecheck` on save of engine files | Task 17.3 | user |
+| Dec 4 2026 | Hook replaced: `.kiro/hooks/engine-tests-on-agent-stop.json` (`Stop` trigger) instead of `engine-tests-on-save.json`, which never fired; firing of the new hook not yet observed. Testing Strategy paragraph and the socket schema path (`shared/src/protocol/socket.ts`) corrected | Keep the design in step with the repo | user |
 | Dec 3 2026 | UNRESOLVED: Render's `X-Forwarded-For` semantics (how many proxy hops append entries) must be confirmed after deploy; adjust `TRUST_PROXY_HOPS` if the rate-limit key is wrong | Cannot be verified locally | open |

@@ -8,6 +8,8 @@ Ordering note: the requested "participant-specific projections" step is placed b
 
 Ownership reminders (see `structure.md`): this plan only touches `shared/**`, `server/src/sessions/**`, `server/src/sockets/**`, and one marked line in `server/src/index.ts` (task 8.3, only after user approval). Intra-package imports use explicit `.ts` extensions. Test files are co-located: `*.test.ts` for examples, `*.property.test.ts` for properties. Every property test sets an explicit `numRuns` and is tagged `Feature: soul-engine, Property N: <text>`.
 
+Where the finished work lives (file names below are as planned; some changed during implementation): the property tests are in `shared/src/engine/properties/` (for example `determinism.property.test.ts`, `singleActiveVessel.property.test.ts`, `projectionPrivacy.property.test.ts`); socket tests use the `*.integration.test.ts` suffix in `server/src/sockets/` (for example `resurrection.integration.test.ts`, `reconnection.integration.test.ts`) plus `migration.verify.test.ts`; socket handlers are in `server/src/sockets/gateway.ts`; the expiry sweeper is `server/src/sessions/expirySweeper.ts`. The hook from task 17 is `.kiro/hooks/engine-tests-on-agent-stop.json` (it replaced `engine-tests-on-save`).
+
 ## Tasks
 
 - [x] 1. Shared schemas, data types and Socket.IO contracts

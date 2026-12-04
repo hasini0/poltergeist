@@ -27,7 +27,7 @@ fileMatchPattern: ["**/*.test.ts", "**/*.property.test.ts", "shared/**", "server
 - Timers (expiry, grace periods) take an injected clock so tests do not sleep.
 - Socket tests use real Socket.IO clients on an ephemeral port and close every socket and server in teardown.
 - Handle reconnect, duplicate delivery, and out-of-order snapshots explicitly.
-- Keep the whole suite fast, under about 30 seconds, so the on-save hook stays useful.
+- Keep the whole suite fast, under about 30 seconds, so the test hook (run when an agent turn ends) stays useful.
 
 ## Security checks to test
 - Participant token cannot send admin commands.

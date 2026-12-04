@@ -4,11 +4,11 @@ inclusion: always
 
 # Repository structure and ownership
 
-Two agents work concurrently: Kiro and Claude Code. Never edit a file the other side owns. If a change is needed there, tell the user and let them route it.
+Two agents work concurrently: Kiro and Claude Code. Never edit a file the other side owns. If a change is needed there, tell the user and let them route it. Exception: with the user's approval, either side may fix a small factual mistake (a wrong path, count or stale sentence) in the other's files, without changing the design.
 
 ## Kiro owns
 - `.kiro/**` (steering, specs, hooks)
-- `shared/**`: `schema/`, `protocol/`, `engine/`, `compiler/`
+- `shared/**`: `schema/`, `protocol/`, `engine/` (the story validator, the "Haunt Compiler", is `engine/validateExperience.ts`)
 - `server/src/sessions/**`, `server/src/sockets/**`
 - Property-based tests
 - Append-only to `docs/development-log.md` (nothing else in `docs/`)
@@ -23,10 +23,10 @@ The realtime layer plugs into `server/src/index.ts` through one call: `attachRea
 
 ## Layout
 ```
-shared/src/   schema/ protocol/ engine/ compiler/   pure, no I/O, exported via src/index.ts
+shared/src/   schema/ protocol/ engine/            pure, no I/O, exported via src/index.ts
 server/src/   sessions/ sockets/                    thin authority; index.ts is Claude's
 client/src/   UI only; consumes @poltergeist/shared types
-content/      experiences/*.json, folklore/*.json   data validated by the compiler
+content/      experiences/*.json, folklore/*.json   data validated by validateExperience
 ```
 
 ## Rules

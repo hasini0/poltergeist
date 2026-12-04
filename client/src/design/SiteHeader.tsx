@@ -1,5 +1,6 @@
 import { Link, NavLink } from "react-router-dom";
-import { Volume2, VolumeX, Wind, Pause } from "lucide-react";
+import { Volume2, VolumeX, Wind, Pause, Skull } from "lucide-react";
+import { useHorror } from "../horror/HorrorProvider.tsx";
 import { usePrefs } from "../prefs/PrefsContext.tsx";
 import "./header.css";
 
@@ -16,6 +17,7 @@ export function SiteHeader() {
           <span>Poltergeist</span>
         </Link>
         <nav className="site-header__nav" aria-label="Main">
+          <NavLink to="/demo">Demo</NavLink>
           <NavLink to="/architect">Create</NavLink>
           <NavLink to="/control">Control room</NavLink>
           <NavLink to="/lab">Vessel lab</NavLink>
@@ -27,16 +29,39 @@ export function SiteHeader() {
 }
 
 export function PrefsControls() {
-  const { sound, reducedMotion, intensity, update } = usePrefs();
+  const { sound, reducedMotion, intensity, scares, scaresOn, volume, update } = usePrefs();
+  const { askConsent } = useHorror();
+  const toggleScares = () => {
+    if (scaresOn) update({ scares: false });
+    else if (scares) update({ intensity: "haunted" });
+    else void askConsent();
+  };
   return (
     <div className="prefs" role="group" aria-label="Experience settings">
       <div className="prefs__seg" role="radiogroup" aria-label="Intensity">
         {(["friendly", "haunted"] as const).map((v) => (
-          <button key={v} type="button" role="radio" aria-checked={intensity === v} className={intensity === v ? "is-on" : ""} onClick={() => update({ intensity: v })}>
+          <button
+            key={v}
+            type="button"
+            role="radio"
+            aria-checked={intensity === v}
+            className={intensity === v ? "is-on" : ""}
+            onClick={() => (v === "haunted" && !scares && intensity !== "haunted" ? void askConsent().then((ok) => ok || update({ intensity: "haunted" })) : update({ intensity: v }))}
+          >
             {v === "friendly" ? "Friendly" : "Haunted"}
           </button>
         ))}
       </div>
+      <button
+        type="button"
+        className={`prefs__icon prefs__scares ${scaresOn ? "is-armed" : ""}`}
+        aria-pressed={scaresOn}
+        aria-label={scaresOn ? "Turn sudden scares off" : "Turn sudden scares on"}
+        title={scaresOn ? "Sudden scares on (click to turn off)" : "Sudden scares off"}
+        onClick={toggleScares}
+      >
+        <Skull size={18} />
+      </button>
       <button
         type="button"
         className="prefs__icon"
@@ -47,6 +72,18 @@ export function PrefsControls() {
       >
         {sound ? <Volume2 size={18} /> : <VolumeX size={18} />}
       </button>
+      {sound && (
+        <input
+          className="prefs__volume"
+          type="range"
+          min={0}
+          max={1}
+          step={0.05}
+          value={volume}
+          aria-label="Volume"
+          onChange={(e) => update({ volume: Number(e.target.value) })}
+        />
+      )}
       <button
         type="button"
         className="prefs__icon"

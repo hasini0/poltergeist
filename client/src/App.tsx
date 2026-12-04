@@ -3,6 +3,7 @@ import { Route, Routes, useLocation } from "react-router-dom";
 import { Atmosphere } from "./design/Atmosphere.tsx";
 import { SiteHeader } from "./design/SiteHeader.tsx";
 import { WakeBanner } from "./design/WakeBanner.tsx";
+import { HorrorProvider } from "./horror/HorrorProvider.tsx";
 import { Architect } from "./pages/Architect.tsx";
 import { Control } from "./pages/Control.tsx";
 import { Lab } from "./pages/Lab.tsx";
@@ -20,7 +21,7 @@ export function App() {
   }, [pathname]);
 
   return (
-    <>
+    <HorrorProvider>
       <a href="#main" className="skip-link">
         Skip to content
       </a>
@@ -40,6 +41,6 @@ export function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
-    </>
+    </HorrorProvider>
   );
 }

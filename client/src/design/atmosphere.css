@@ -53,3 +53,27 @@
   background: radial-gradient(ellipse 120% 90% at 50% 45%, transparent 55%, rgb(0 0 0 / 0.75));
 }
 :root[data-motion="reduced"] .atmo__motes { display: none; }
+
+/* ---------- Haunted background: figures in the fog, eyes in the corners ---------- */
+.atmo__haunt { position: absolute; inset: 0; }
+:root[data-intensity="friendly"] .atmo__haunt { display: none; }
+.atmo__sil { position: absolute; bottom: -4vh; height: 78vh; aspect-ratio: 120 / 400; opacity: 0; filter: blur(7px); }
+.atmo__sil--a { left: 6vw; animation: atmo-sil 46s ease-in-out infinite; }
+.atmo__sil--b { right: 4vw; height: 64vh; animation: atmo-sil 61s ease-in-out infinite; animation-delay: -27s; transform: scaleX(-1); }
+@keyframes atmo-sil {
+  0%, 55% { opacity: 0; translate: 0 0; }
+  65% { opacity: 0.55; }
+  85% { opacity: 0.5; translate: 6vw 0; }
+  100% { opacity: 0; translate: 9vw 0; }
+}
+.atmo__eyes { position: absolute; width: clamp(70px, 8vw, 120px); aspect-ratio: 200 / 60; opacity: 0; filter: blur(0.5px); }
+.atmo__eyes .heyes__lid { transform-origin: 50% 50%; animation: atmo-blink 7s ease-in-out infinite; }
+.atmo__eyes--a { left: 4vw; top: 28vh; animation: atmo-eyes 29s ease-in-out infinite; animation-delay: -8s; }
+.atmo__eyes--b { right: 7vw; top: 62vh; width: clamp(50px, 6vw, 90px); animation: atmo-eyes 37s ease-in-out infinite; animation-delay: -21s; }
+.atmo__eyes--c { left: 44vw; top: 88vh; width: clamp(40px, 4vw, 64px); animation: atmo-eyes 53s ease-in-out infinite; animation-delay: -2s; }
+@keyframes atmo-eyes { 0%, 78% { opacity: 0; } 83%, 93% { opacity: 0.6; } 100% { opacity: 0; } }
+@keyframes atmo-blink { 0%, 90%, 100% { transform: scaleY(1); } 93% { transform: scaleY(0.1); } }
+.atmo__grain { animation: atmo-grain 0.9s steps(4) infinite; }
+@keyframes atmo-grain { 0% { transform: translate(0, 0); } 25% { transform: translate(-3%, 2%); } 50% { transform: translate(2%, -3%); } 75% { transform: translate(-1%, 3%); } 100% { transform: translate(0, 0); } }
+:root[data-motion="reduced"] .atmo__haunt, :root[data-motion="reduced"] .atmo__grain { animation: none; }
+:root[data-motion="reduced"] .atmo__haunt { display: none; }

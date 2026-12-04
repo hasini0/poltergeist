@@ -127,3 +127,31 @@
 
 :root[data-motion="reduced"] .hero__possess { animation: none; }
 .hero__qr-warn { margin: 0; font-size: 0.72rem; color: color-mix(in srgb, var(--dread) 55%, white); max-width: 22ch; }
+
+/* ---------- horror typography and the threshold choice ---------- */
+.hero__title { font-family: var(--font-horror); font-weight: 400; letter-spacing: 0.01em; text-shadow: 0 0 2px #000, 0 0 30px rgb(158 38 56 / 0.35), 0 0 60px rgb(137 102 217 / 0.2); }
+:root[data-intensity="haunted"] .hero__title { animation: title-unease 9s ease-in-out infinite; }
+@keyframes title-unease {
+  0%, 100% { transform: none; filter: none; }
+  47% { transform: none; filter: none; }
+  48% { transform: translateX(-1px) skewX(-1deg); filter: blur(0.4px); }
+  49% { transform: translateX(1px); filter: none; }
+  50% { transform: none; }
+}
+:root[data-motion="reduced"] .hero__title { animation: none; }
+.threshold { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.2rem; }
+.threshold__door {
+  flex: 1 1 210px; display: grid; gap: 0.2rem; text-align: left; cursor: pointer;
+  padding: 0.75rem 0.95rem; color: var(--ivory); font: inherit;
+  background: rgb(10 8 12 / 0.7); border: 1px solid var(--line);
+  transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+}
+.threshold__door:hover, .threshold__door:focus-visible { transform: translateY(-1px); }
+.threshold__door--haunted { border-color: rgb(158 38 56 / 0.7); box-shadow: inset 0 0 24px -8px rgb(158 38 56 / 0.8); }
+.threshold__door--haunted:hover, .threshold__door--haunted:focus-visible { box-shadow: inset 0 0 30px -6px rgb(158 38 56 / 1), 0 0 30px -6px rgb(158 38 56 / 0.8); }
+.threshold__door--friendly.is-on { border-color: #e7b86a; }
+.threshold__name { font-family: var(--font-horror); font-size: 1.2rem; letter-spacing: 0.03em; }
+.threshold__door--haunted .threshold__name { color: #ffb3bb; }
+.threshold__door--friendly .threshold__name { color: #f1cf8e; }
+.threshold__warn { font-size: 0.78rem; color: var(--ivory-dim); }
+.threshold__state { margin: 0; display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; font-size: 0.92rem; color: #ffb3bb; }

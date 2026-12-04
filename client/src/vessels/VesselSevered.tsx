@@ -21,6 +21,7 @@ export function VesselSevered({ active, title, detail = "Connection lost", inten
   const heading = title ?? (look === "friendly" ? "This lantern went out" : "This vessel has gone dark");
   return (
     <div className="severed" role="status" data-intensity={look}>
+      {look === "haunted" && <span className="severed__crt" aria-hidden="true" />}
       <StaticNoise level={look === "friendly" ? 0.15 : 0.28} className="severed__noise" />
       <svg className="severed__crack" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         <path d="M58 0 L52 22 L61 30 L47 51 L55 60 L41 100" />

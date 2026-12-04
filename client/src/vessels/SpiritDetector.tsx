@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useIntensity, usePrefs, type Intensity } from "../prefs/PrefsContext.tsx";
 import { Ghost } from "../spirit/Ghost.tsx";
+import { Silhouette } from "../horror/art.tsx";
 import type { GhostMood, Presence } from "../spirit/view.ts";
 import { useScrambleReveal } from "./useScramble.ts";
 import { Whisper } from "./Whisper.tsx";
@@ -56,6 +57,14 @@ export function SpiritDetector({ signal, presence, mood = "curious", reading, wh
             <Ghost presence={presence} mood={mood} intensity={look} label={presence === "present" ? `${spiritName} has possessed the detector` : undefined} />
           </div>
         )}
+        {look === "haunted" && (
+          <>
+            <span className="detector__shade" aria-hidden="true">
+              <Silhouette />
+            </span>
+            <span className="detector__interference" aria-hidden="true" />
+          </>
+        )}
         <svg viewBox="0 0 240 150" className="detector__gauge" aria-hidden="true">
           <defs>
             <linearGradient id="detector-arc" x1="0" x2="1">
@@ -92,6 +101,10 @@ export function SpiritDetector({ signal, presence, mood = "curious", reading, wh
           {level}
         </p>
       </div>
+
+      <svg className="detector__spectral" viewBox="0 0 200 30" preserveAspectRatio="none" aria-hidden="true" style={{ ["--amp" as string]: 0.25 + s * 0.75 }}>
+        <path d="M0 15 Q 5 3 10 15 T 20 15 T 30 15 T 40 15 T 50 15 T 60 15 T 70 15 T 80 15 T 90 15 T 100 15 T 110 15 T 120 15 T 130 15 T 140 15 T 150 15 T 160 15 T 170 15 T 180 15 T 190 15 T 200 15 T 210 15 T 220 15 T 230 15 T 240 15 T 250 15 T 260 15 T 270 15 T 280 15 T 290 15 T 300 15 T 310 15 T 320 15 T 330 15 T 340 15 T 350 15 T 360 15 T 370 15 T 380 15 T 390 15 T 400 15" />
+      </svg>
 
       <div className="detector__lamps" role="meter" aria-label="Spirit proximity" aria-valuemin={0} aria-valuemax={5} aria-valuenow={lamps}>
         {[1, 2, 3, 4, 5].map((n) => (

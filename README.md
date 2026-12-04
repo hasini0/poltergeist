@@ -85,7 +85,7 @@ npm run check:architect    # ~100 Architect-generated stories: valid, completabl
 npm run test:stories       # play every story to the end on the real engine, with and without a device failure
 npm run test:fallback      # play both stories + 3 Architect stories through the in-browser Local fallback
 ```
-Last full run (Dec 3 2026, one Mac): typecheck 0 errors in all three workspaces; `npm test` 50 files, 486 tests passed
+Last full run (Dec 4 2026, one Mac): typecheck 0 errors in all three workspaces; `npm test` 52 files, 493 tests passed
 (21 property-based test files, 9 real-socket test files); 2 of 2 built-in stories valid; 98 Architect stories built and
 valid, 0 failed; `test:stories` 20 of 20; `test:fallback` 5 of 5; production build OK.
 
@@ -107,7 +107,8 @@ Manual end-to-end checklist: [docs/e2e-checklist.md](docs/e2e-checklist.md).
   other way round.
 - **`content/`**: the two stories, the Architect template library and the Grimoire pages.
 - **`.kiro/`**: the Kiro spec (`specs/soul-engine`: requirements, design, tasks), the steering documents used to build
-  the engine, and one agent hook (`hooks/engine-tests-on-save.json`, created; not yet seen firing in the IDE).
+  the engine, and one agent hook (`hooks/engine-tests-on-agent-stop.json`: runs the tests and typecheck when a Kiro agent turn
+  ends; created, not yet seen firing).
 
 Ownership between the two AI tools is documented in `.kiro/steering/structure.md`; how Kiro was used is in
 `docs/kiro-usage.md`.
@@ -130,10 +131,13 @@ Ownership between the two AI tools is documented in `.kiro/steering/structure.md
 - **Rate limiting behind Render's proxy is not yet verified.** The session-create limit trusts one `X-Forwarded-For` hop
   when running on Render. That has been tested locally, not against Render's real proxy; set `TRUST_PROXY_HOPS` if the
   deployed service sits behind more than one.
-- Not yet tested on a physical smartphone; all "phone" testing so far used browser tabs on one Mac.
+- Not yet tested on a physical smartphone; all "phone" testing so far used browser tabs on one Mac. That includes the
+  horror effects: their smoothness on a low-end phone is unmeasured.
+- **Sudden scares are opt-in per device.** Haunted mode shows atmosphere to everyone, but jump scares only play after the
+  visitor accepts the warning (skull button or **Enter Haunted mode**). Each phone decides for itself.
 
 ## Credits and license
-All artwork and sound are original (SVG/CSS and Web Audio synthesis). Fonts: Cinzel, Cormorant Garamond and Inter
-(SIL Open Font License). Full list: [docs/asset-credits.md](docs/asset-credits.md).
+All artwork and sound are original (SVG/CSS and Web Audio synthesis). Fonts: Cinzel, Cormorant Garamond, IM Fell English
+and Inter (SIL Open Font License). Full list: [docs/asset-credits.md](docs/asset-credits.md).
 
 Not an official Kiro product. MIT License, see [LICENSE](LICENSE).

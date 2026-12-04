@@ -120,3 +120,32 @@
 .portrait__whisper { max-width: 34ch; padding-inline: 0.5rem; }
 
 :root[data-motion="reduced"] .portrait__frame[data-knocked] { animation: none; }
+
+/* ---------- Haunted: the painting is never quite still ---------- */
+.portrait[data-intensity="haunted"] .portrait__painting { animation: portrait-breathe 14s ease-in-out infinite; }
+@keyframes portrait-breathe {
+  0%, 100% { transform: none; }
+  40% { transform: skewX(0.6deg) scale(1.005); }
+  42% { transform: skewX(-0.4deg) scale(1.01); }
+  70% { transform: scale(1.012); }
+}
+.portrait__lurker {
+  position: absolute; left: 58%; top: 26%; width: 22%; aspect-ratio: 200 / 60;
+  opacity: 0; pointer-events: none;
+  transform: translate(calc(var(--lx, 0) * 6%), calc(var(--ly, 0) * 10%));
+  transition: transform 0.6s ease-out;
+  animation: portrait-lurk 17s ease-in-out infinite;
+}
+.portrait[data-presence="absent"] .portrait__lurker { animation-duration: 11s; }
+.portrait[data-presence="present"] .portrait__lurker,
+.portrait[data-presence="arriving"] .portrait__lurker { display: none; }
+@keyframes portrait-lurk { 0%, 62% { opacity: 0; } 70%, 84% { opacity: 0.75; } 86% { opacity: 0.1; } 88%, 90% { opacity: 0.7; } 100% { opacity: 0; } }
+.portrait__shade {
+  position: absolute; bottom: 8%; left: -20%; height: 82%; aspect-ratio: 120 / 400;
+  opacity: 0; filter: blur(3px); pointer-events: none;
+  animation: portrait-shade 41s linear infinite; animation-delay: -12s;
+}
+@keyframes portrait-shade { 0%, 70% { opacity: 0; transform: translateX(0); } 74% { opacity: 0.55; } 92% { opacity: 0.55; transform: translateX(420%); } 96%, 100% { opacity: 0; transform: translateX(500%); } }
+:root[data-motion="reduced"] .portrait__painting,
+:root[data-motion="reduced"] .portrait__shade { animation: none !important; }
+:root[data-motion="reduced"] .portrait__lurker { animation: none; opacity: 0.35; transform: none; }

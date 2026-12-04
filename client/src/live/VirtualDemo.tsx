@@ -7,8 +7,13 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Power, RotateCcw, Sparkles, WifiOff } from "lucide-react";
+import { Eye, Power, RotateCcw, Skull, Sparkles, WifiOff } from "lucide-react";
 import type { VesselRole } from "@poltergeist/shared";
+import { objectiveOf } from "./objective.ts";
+import { useHorror } from "../horror/HorrorProvider.tsx";
+import { pickAmbient, useAmbientTimer } from "../horror/VesselHaunt.tsx";
+import { claimAmbient, hasAmbientListener, sendAmbient, type ScareKind } from "../horror/scareBus.ts";
+import { RESURRECT_LINE } from "../horror/VesselHaunt.tsx";
 import { DeviceShell, type DeviceKind } from "../design/DeviceShell.tsx";
 import { usePrefs } from "../prefs/PrefsContext.tsx";
 import { launchSpiritTrail } from "../spirit/spiritTrail.ts";
@@ -27,6 +32,15 @@ const SLOTS: { slot: string; role: VesselRole; device: DeviceKind; label: string
   { slot: "v-radio", role: "radio", device: "tablet", label: "Virtual tablet" },
 ];
 
+const PREVIEWS: { kind: ScareKind; label: string; message?: string }[] = [
+  { kind: "lunge", label: "Face lunge" },
+  { kind: "resurrect", label: "Resurrection", message: RESURRECT_LINE },
+  { kind: "staticFace", label: "Face in the static" },
+  { kind: "hand", label: "Hand on the glass" },
+  { kind: "eyes", label: "Eyes in the dark" },
+  { kind: "shadow", label: "Shadow crossing" },
+];
+
 export function VirtualDemo() {
   const [params, setParams] = useSearchParams();
   const local = params.get("mode") === "local";
@@ -42,7 +56,8 @@ export function VirtualDemo() {
 
 function DemoStage({ onUseLocal, onUseLive }: { onUseLocal: () => void; onUseLive: () => void }) {
   const local = useTransport().kind === "local";
-  const { intensity, reducedMotion } = usePrefs();
+  const { intensity, reducedMotion, scaresOn } = usePrefs();
+  const { askConsent, playScreen } = useHorror();
   const [storyId, setStoryId] = useState<string>("hollow-lantern");
   const story = BUILT_INS[storyId]!;
   const host = useHostSession(null);
@@ -93,6 +108,23 @@ function DemoStage({ onUseLocal, onUseLive }: { onUseLocal: () => void; onUseLiv
   useEffect(() => {
     if (creds && (document.activeElement === document.body || !document.activeElement)) hostPanel.current?.focus();
   }, [creds]);
+
+  // Ambient scares for the whole demo page: one timer, one frame at a time.
+  useAmbientTimer(scaresOn && hv?.phase === "running", () => {
+    const live = SLOTS.map((s, i) => ({ s, id: ids[i] })).filter((x) => x.id && hasAmbientListener(x.id));
+    if (!live.length) return true;
+    const pick = live[Math.floor(Math.random() * live.length)]!;
+    const kind = pickAmbient(pick.s.role);
+    if (!claimAmbient(kind)) return false;
+    sendAmbient(pick.id!, kind);
+    return true;
+  });
+
+  const objective = hv ? objectiveOf(story, hv) : null;
+  const preview = async (p: (typeof PREVIEWS)[number]) => {
+    if (!scaresOn && !(await askConsent())) return;
+    window.setTimeout(() => playScreen(p.kind, p.message), scaresOn ? 0 : 5400);
+  };
 
   const begin = () => {
     setEndedNote(false);
@@ -147,6 +179,21 @@ function DemoStage({ onUseLocal, onUseLive }: { onUseLocal: () => void; onUseLiv
               ))}
             </select>
           </label>
+          <div className="lab__group lab__mode">
+            <span className="field__label">Scares</span>
+            {scaresOn ? (
+              <p className="lab__mode-text">
+                <Skull size={14} aria-hidden="true" /> Haunted with sudden scares. Faces, shadows and stings will hit during play.
+              </p>
+            ) : (
+              <p className="lab__mode-text">
+                {intensity === "friendly" ? "Friendly: warm and gentle, no scares." : "Haunted look, but sudden scares are off."}{" "}
+                <button type="button" className="linklike" onClick={() => void askConsent()}>
+                  Turn on sudden scares (warning first)
+                </button>
+              </p>
+            )}
+          </div>
           <button type="button" className="btn btn--primary" onClick={begin} disabled={host.creating || !canBegin}>
             <Sparkles size={16} aria-hidden="true" /> {host.creating ? "Summoning…" : "Begin the haunting"}
           </button>
@@ -203,13 +250,27 @@ function DemoStage({ onUseLocal, onUseLive }: { onUseLocal: () => void; onUseLiv
         </div>
       )}
 
+      {creds && objective && (
+        <div className="demo-objective" role="status" aria-live="polite" data-role={objective.role ?? undefined}>
+          <Eye size={16} aria-hidden="true" />
+          <span className="demo-objective__label">Now</span>
+          <span className="demo-objective__text">{objective.text}</span>
+        </div>
+      )}
+
       {creds && (
         <div className="lab__stage">
           {SLOTS.map((s, i) => {
             const vs = vessels[i]!;
             const view = vs.link.view;
             return (
-              <DeviceShell key={s.slot} kind={s.device} label={s.label} ref={(el) => (frames.current[i] = el)} className={`lab__${s.role === "portrait" ? "laptop" : s.role === "detector" ? "phone" : "tablet"}`}>
+              <DeviceShell
+                key={s.slot}
+                kind={s.device}
+                label={objective?.role === s.role ? `${s.label} · your move` : s.label}
+                ref={(el) => (frames.current[i] = el)}
+                className={`lab__${s.role === "portrait" ? "laptop" : s.role === "detector" ? "phone" : "tablet"} ${objective?.role === s.role ? "is-focus" : ""}`}
+              >
                 {view ? (
                   <LiveVessel view={view} link={vs.link} actions={vs.actions} embedded />
                 ) : (
@@ -221,6 +282,23 @@ function DemoStage({ onUseLocal, onUseLive }: { onUseLocal: () => void; onUseLiv
           })}
         </div>
       )}
+
+      <details className="demo-preview panel">
+        <summary>
+          <Skull size={14} aria-hidden="true" /> Preview the scares
+        </summary>
+        <p className="muted">
+          Plays one effect over this page so you can see it without playing a whole story. Decoration only: it is not a game event, and the spirit does not
+          move. During play the same effects fire on their own from real engine events.
+        </p>
+        <div className="demo-preview__row">
+          {PREVIEWS.map((p) => (
+            <button key={p.kind} type="button" className="btn btn--small" onClick={() => void preview(p)}>
+              {p.label}
+            </button>
+          ))}
+        </div>
+      </details>
     </div>
   );
 }

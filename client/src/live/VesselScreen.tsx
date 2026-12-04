@@ -10,6 +10,7 @@ import { PrefsControls } from "../design/SiteHeader.tsx";
 import { StateScreen } from "../design/StateScreen.tsx";
 import { usePrefs } from "../prefs/PrefsContext.tsx";
 import { Ghost } from "../spirit/Ghost.tsx";
+import { VesselHaunt } from "../horror/VesselHaunt.tsx";
 import { ClueList } from "../vessels/ClueList.tsx";
 import { Finale } from "../vessels/Finale.tsx";
 import { HauntedPortrait } from "../vessels/HauntedPortrait.tsx";
@@ -191,7 +192,11 @@ export function LiveVessel({
     }
   };
 
+  // Puzzles this device just answered: only these trigger the spirit's reaction on this screen.
+  const mine = useRef(new Set<string>());
   const submit = (puzzleId: string) => async (answer: string) => {
+    mine.current.add(puzzleId);
+    window.setTimeout(() => mine.current.delete(puzzleId), 6000);
     const verdict = new Promise<"solved" | "wrong">((resolve) => {
       const off = link.onEvent((e) => {
         if ((e.type === "puzzleSolved" || e.type === "puzzleFailed") && e.puzzleId === puzzleId) {
@@ -225,8 +230,11 @@ export function LiveVessel({
     return <Finale spiritName={view.spirit.name} line={line} pages={pages} intensity={look} />;
   }
 
+  const portraitIdle = view.role === "portrait" && here && view.phase === "running" && !puzzles.some((p) => p.status === "available" && p.role === "portrait");
+
   return (
     <div className={`vs ${embedded ? "vs--embedded" : ""}`} data-intensity={look}>
+      <VesselHaunt view={view} onEvent={link.onEvent} live={link.status === "live"} embedded={embedded} mine={mine} ownAmbient={!embedded} />
       {!embedded && (
         <header className="vs__bar">
           <span className="vs__title">{view.title}</span>
@@ -250,7 +258,7 @@ export function LiveVessel({
         </p>
       )}
 
-      <div className="vs__stage">
+      <div className="vs__stage" data-suspense={suspense || undefined} data-here={here || undefined}>
         {view.role === "portrait" && (
           <HauntedPortrait
             presence={presence}
@@ -261,6 +269,11 @@ export function LiveVessel({
             onKnock={onKnock}
             knockProgress={knockCount > 1 ? { count: Math.min(knockCount, RITUAL.knocks), needed: RITUAL.knocks } : undefined}
           />
+        )}
+        {portraitIdle && (
+          <p className="vs__hint">
+            {look === "haunted" ? "It is listening. Knock on the painting. Three quick knocks wake old rituals." : "Tap the painting to knock. Three quick knocks start a ritual."}
+          </p>
         )}
         {view.role === "detector" && (
           <SpiritDetector compact presence={presence} mood={mood} intensity={look} spiritName={view.spirit.name} signal={here ? 1 : 0.3} whisper={here ? line : undefined} />

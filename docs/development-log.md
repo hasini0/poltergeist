@@ -66,3 +66,61 @@ stories 20/20, fallback 5/5, build). Fixes:
 - Copy-link buttons failed silently where `navigator.clipboard` is missing (plain `http://` on a LAN). New
   `copyText` falls back to a selection copy; the Control room also shows the invite link as selectable text.
 - Outdated code comments (written before the engine existed) corrected.
+
+## Dec 4: horror layer
+
+A presentation-only horror layer in `client/src/horror/`. No engine, server or shared files changed.
+
+- **Consent first.** A new `scares` preference (off by default, stored on the device) gates every sudden scare. It only
+  takes effect in Haunted. The landing page and `/demo` offer **Enter Haunted mode** with a warning dialog; accepting
+  plays the awakening sequence. The skull button in the header turns scares off at any time.
+- **Original artwork.** SVG face (three variants), eyes, a hand and a tall silhouette, all drawn in code.
+- **Event-driven scares** (`VesselHaunt.tsx`), deduplicated by `eventId`. The first placement emerges from the portrait,
+  each `spiritMigrated` plays depart on the source and arrive on the destination, and `spiritRecovered` plays the
+  resurrection with "YOU CANNOT KILL WHAT IS ALREADY DEAD." A `puzzleFailed` for this device's own answer brings the
+  angry face. On the radio, a `puzzleSolved` brings the face in the static, but it is skipped when the spirit moves in
+  the same revision.
+- **Ambient scares** on a bounded random timer (first 14–26 s, then 22–50 s). Only one effect may be on screen across
+  the whole page, with 12 s of quiet after any scare. They pause while the tab is hidden and stop when the page changes,
+  the story ends, the link drops, or scares or Haunted are turned off. They never move the ghost or imitate a migration.
+- **Vessels.** Portrait: eyes that follow the pointer and a passing figure. Detector: spectral trace, interference and a
+  lurking shadow. Radio: a drowned face behind the glass and whispers near a station. A severed screen collapses like an
+  old tube set. While the spirit searches, candles go out, red eyes sweep the room and a heartbeat plays.
+- **Audio.** Distant knocks, whisper, breath, heartbeat, riser, sting, interference and a Friendly shimmer. All
+  synthesised, behind a limiter, off until the player turns sound on, with a volume slider.
+- **Friendly / reduced motion.** Friendly gets warm sparks, never faces. Reduced motion turns every scare into a slow fade.
+  No strobing.
+- **`/demo` guidance.** A "Now" objective bar comes from the host view plus the launched story, and never gives answers.
+  The device that needs you glows. A clearly labelled **Preview the scares** panel is there too: decoration, not a game
+  event.
+- **Fixes found while testing:**
+  - Scares inside a scrolling phone frame were centred off-screen. They are now pinned to the visible screen.
+  - The start of a story fired two scares at once. It now fires only "emerge".
+  - Scare text broke mid-word in small frames. It is now sized to its frame.
+  - Three simultaneous scares on the radio-name answer. Now only the migration plays.
+- **Checks:** typecheck 0 errors. `npm test` 52 files, 493 tests (new: `scareBus.test.ts`, `objective.test.ts`).
+  `validate:content` 2/2, Architect 98/0, stories 20/20, fallback 5/5, build OK.
+- **Browser, Chrome on the Mac, dev server and the production build:** the full Hollow Lantern story in `/demo` with
+  scares on, from start to Grimoire. The logged sequence was emerge → depart/arrive → rage → depart/arrive → face in the
+  static → sever → resurrection → restore → depart/arrive → ritual → finale, plus one ambient whisper at 31 s. Also
+  tested: Friendly (only warm sparks, no rage), reduced motion (soft fades), changing pages (effects cleared), the
+  local fallback (same scares), 375 px phone layout (no sideways scroll) and no console errors on the production build.
+  **Not tested on a physical phone.**
+
+## Dec 4: corrections in Kiro's files (approved by the user)
+
+Small factual fixes only. No requirement, property, task, schema or engine code changed.
+- `.kiro/specs/soul-engine/design.md`: the Testing Strategy paragraph described the removed `engine-tests-on-save` hook as
+  current. It now names `engine-tests-on-agent-stop.json` (`Stop` trigger, firing not yet observed). The socket schema
+  path is corrected to `shared/src/protocol/socket.ts`, and a change-log row is added.
+- `.kiro/specs/soul-engine/tasks.md`: a "where the finished work lives" note maps planned file names to the real ones
+  (property tests in `shared/src/engine/properties/`, `*.integration.test.ts`, `gateway.ts`, `expirySweeper.ts`, the
+  hook file).
+- `.kiro/steering/structure.md`: removed the nonexistent `shared/compiler/` folder (the validator is
+  `engine/validateExperience.ts`) and added the rule allowing small factual fixes with the user's approval.
+- `.kiro/steering/testing.md`: "on-save hook" now reads "the test hook (run when an agent turn ends)".
+- Reviewed with no fault found: the socket gateway (guards, identity from the binding, stale-socket handling,
+  payload caps), the disconnect-cause mapping (recorded only, not used for decisions) and the spec counts (28
+  requirements, 22 properties, 83/83 tasks).
+- Checks after the fixes: typecheck 0 errors, 52 files / 493 tests, content 2/2, Architect 98/0, stories and fallback
+  green, build OK.

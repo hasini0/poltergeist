@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { DarkEyes, Silhouette } from "../horror/art.tsx";
 import { knock } from "../audio/sound.ts";
 import { Candle } from "../design/Candle.tsx";
 import { Flourish } from "../design/Ornament.tsx";
@@ -46,6 +47,27 @@ export function HauntedPortrait({
   const { reducedMotion } = usePrefs();
   const look = useIntensity(intensity);
   const [knocks, setKnocks] = useState(0);
+  const figRef = useRef<HTMLElement>(null);
+
+  // The eyes in the painting's darkness follow the visitor (Haunted, full motion only).
+  useEffect(() => {
+    const fig = figRef.current;
+    if (!fig || reducedMotion || look !== "haunted") return;
+    let frame = 0;
+    const onMove = (e: PointerEvent) => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const r = fig.getBoundingClientRect();
+        fig.style.setProperty("--lx", Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (window.innerWidth / 2))).toFixed(3));
+        fig.style.setProperty("--ly", Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 3)) / (window.innerHeight / 2))).toFixed(3));
+      });
+    };
+    window.addEventListener("pointermove", onMove);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      cancelAnimationFrame(frame);
+    };
+  }, [reducedMotion, look]);
 
   const handleKnock = () => {
     knock();
@@ -54,7 +76,7 @@ export function HauntedPortrait({
   };
 
   return (
-    <figure className={`portrait ${compact ? "portrait--compact" : ""}`} data-presence={presence} data-intensity={look}>
+    <figure ref={figRef} className={`portrait ${compact ? "portrait--compact" : ""}`} data-presence={presence} data-intensity={look}>
       <div className="portrait__stage">
         {!compact && <Candle className="portrait__candle portrait__candle--l" height={96} flicker={2.3} />}
         <div className="portrait__frame" key={reducedMotion ? 0 : knocks} data-knocked={knocks > 0 || undefined}>
@@ -72,6 +94,16 @@ export function HauntedPortrait({
               <span className="portrait__moon" />
               <span className="portrait__chair" />
               <span className="portrait__floor" />
+              {look === "haunted" && (
+                <>
+                  <span className="portrait__shade">
+                    <Silhouette />
+                  </span>
+                  <span className="portrait__lurker">
+                    <DarkEyes color="#e9e3ff" />
+                  </span>
+                </>
+              )}
             </span>
             <span className="portrait__ghost">
               <Ghost

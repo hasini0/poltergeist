@@ -1,0 +1,273 @@
+/*
+ * Apparitions. Rules every effect follows:
+ * - pointer-events: none, so a scare never blocks a puzzle, button or retry;
+ * - no strobing: brightness changes at most once or twice per effect, never repeatedly;
+ * - reduced motion (.appa--soft): no movement or scaling, a slow fade instead.
+ */
+.appa {
+  position: absolute; inset: 0; z-index: 40;
+  pointer-events: none; overflow: hidden;
+  display: grid; place-items: center;
+  contain: layout paint; container-type: inline-size;
+}
+.appa--screen { position: fixed; z-index: 900; }
+.appa > * { grid-area: 1 / 1; }
+.appa * { animation-duration: var(--appa-ms); animation-fill-mode: both; }
+
+.appa__dark { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, rgb(0 0 0 / 0.55), #000 75%); opacity: 0; }
+.appa__face, .appa__edge, .appa__eyes, .appa__hand, .appa__shadow { position: absolute; will-change: transform, opacity, filter; }
+.appa__face { width: min(62%, 420px); aspect-ratio: 3 / 4; opacity: 0; }
+.appa--screen .appa__face { width: min(70vw, 62vh); }
+.hface, .heyes, .hhand, .hsil { width: 100%; height: 100%; display: block; overflow: visible; }
+
+.appa__words {
+  position: absolute; left: 6%; right: 6%; bottom: 12%; margin: 0;
+  font-family: var(--font-horror); font-size: clamp(0.78rem, 6.2cqw, 2.6rem); line-height: 1.15; overflow-wrap: normal; word-break: normal; hyphens: none;
+  letter-spacing: 0.06em; text-align: center; color: #efe6dc;
+  text-shadow: 0 0 18px rgb(158 38 56 / 0.9), 0 0 2px #000;
+  opacity: 0;
+}
+.appa--rage .appa__words { color: #ffd9dc; bottom: 8%; font-size: clamp(0.78rem, 5.4cqw, 1.8rem); }
+
+/* ---------- lunge: a face rushes the viewer ---------- */
+.appa--lunge .appa__dark { animation-name: appa-dark-quick; }
+.appa--lunge .appa__face { animation-name: appa-lunge; animation-timing-function: cubic-bezier(0.7, 0, 0.9, 0.5); }
+@keyframes appa-lunge {
+  0%, 18% { opacity: 0; transform: scale(0.12); filter: blur(10px) brightness(0.4); }
+  30% { opacity: 0.85; transform: scale(0.35); filter: blur(4px) brightness(0.8); }
+  52% { opacity: 1; transform: scale(1.75); filter: blur(0) brightness(1.15); }
+  60% { transform: scale(1.7) translate(1%, -1%); }
+  70% { opacity: 1; transform: scale(1.82) translate(-1%, 1%); }
+  78%, 100% { opacity: 0; transform: scale(2.4); filter: blur(12px) brightness(0.3); }
+}
+@keyframes appa-dark-quick { 0% { opacity: 0; } 15%, 70% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ---------- face: rises from darkness, then snaps forward ---------- */
+.appa--face .appa__dark { animation-name: appa-dark-slow; }
+.appa--face .appa__face { animation-name: appa-face; animation-timing-function: linear; }
+@keyframes appa-face {
+  0% { opacity: 0; transform: scale(0.9) translateY(3%); filter: blur(6px) brightness(0.3); }
+  55% { opacity: 0.4; transform: scale(0.96) translateY(0); filter: blur(2px) brightness(0.6); }
+  62% { opacity: 1; transform: scale(1.35); filter: blur(0) brightness(1.1); }
+  74% { opacity: 1; transform: scale(1.4); }
+  86%, 100% { opacity: 0; transform: scale(1.6); filter: blur(10px); }
+}
+@keyframes appa-dark-slow { 0% { opacity: 0; } 30%, 78% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ---------- eyes ---------- */
+.appa__eyes { width: min(46%, 300px); aspect-ratio: 200 / 60; top: 34%; opacity: 0; }
+.appa--eyes .appa__dark { animation-name: appa-dark-dim; }
+.appa--eyes .appa__eyes { animation-name: appa-eyes; animation-timing-function: ease-in-out; }
+.appa--eyes .heyes__lid, .appa--awaken .heyes__lid { transform-origin: 50% 50%; animation: appa-blink var(--appa-ms) both; }
+@keyframes appa-eyes { 0% { opacity: 0; transform: scale(0.96); } 20%, 70% { opacity: 1; } 100% { opacity: 0; transform: scale(1.04); filter: blur(6px); } }
+@keyframes appa-blink { 0%, 45% { transform: scaleY(1); } 49% { transform: scaleY(0.08); } 53%, 100% { transform: scaleY(1); } }
+@keyframes appa-dark-dim { 0% { opacity: 0; } 25%, 75% { opacity: 0.75; } 100% { opacity: 0; } }
+
+/* ---------- emerge: from the portrait toward the glass ---------- */
+.appa--emerge .appa__dark { animation-name: appa-dark-dim; }
+.appa--emerge .appa__face { animation-name: appa-emerge; animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0); }
+@keyframes appa-emerge {
+  0% { opacity: 0; transform: translateY(18%) scale(0.45); filter: blur(8px) brightness(0.5); }
+  45% { opacity: 0.8; transform: translateY(6%) scale(0.75); filter: blur(2px); }
+  70% { opacity: 1; transform: translateY(0) scale(1.45); filter: blur(0) brightness(1.1); }
+  100% { opacity: 0; transform: translateY(-4%) scale(1.9); filter: blur(14px); }
+}
+
+/* ---------- staticFace: a face behind the glass, inside the noise ---------- */
+.appa__static {
+  position: absolute; inset: 0; opacity: 0; mix-blend-mode: screen;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.8'/%3E%3C/svg%3E");
+  animation-name: appa-static;
+}
+@keyframes appa-static {
+  0% { opacity: 0; background-position: 0 0; }
+  20% { opacity: 0.55; background-position: 40px 20px; }
+  50% { opacity: 0.5; background-position: -30px 60px; }
+  80% { opacity: 0.4; background-position: 20px -40px; }
+  100% { opacity: 0; background-position: 0 0; }
+}
+.appa--staticFace .appa__face { animation-name: appa-static-face; animation-timing-function: steps(12, end); }
+@keyframes appa-static-face {
+  0% { opacity: 0; transform: scale(1.05); clip-path: inset(0 0 100% 0); }
+  25% { opacity: 0.55; clip-path: inset(10% 0 40% 0); transform: translateX(-2%) scale(1.05); }
+  40% { opacity: 0.7; clip-path: inset(0 0 0 0); transform: translateX(1%) scale(1.1); }
+  60% { opacity: 0.85; clip-path: inset(30% 0 10% 0); transform: translateX(-1%) scale(1.2); }
+  75% { opacity: 0.8; clip-path: inset(0 0 0 0); transform: scale(1.3); }
+  100% { opacity: 0; clip-path: inset(50% 0 50% 0); transform: scale(1.35); }
+}
+
+/* ---------- hand against the glass ---------- */
+.appa__hand { width: min(38%, 240px); aspect-ratio: 200 / 320; bottom: -6%; opacity: 0; }
+.appa--hand .appa__dark { animation-name: appa-dark-dim; }
+.appa--hand .appa__hand { animation-name: appa-hand; animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1); }
+@keyframes appa-hand {
+  0% { opacity: 0; transform: translateY(40%) rotate(-6deg); filter: blur(10px); }
+  35% { opacity: 0.85; transform: translateY(0) rotate(-2deg) scale(1); filter: blur(2px); }
+  48% { transform: translateY(-2%) scale(1.08); filter: blur(0); }
+  72% { opacity: 0.85; transform: translateY(-1%) scale(1.06); }
+  100% { opacity: 0; transform: translateY(8%) scale(1.04) skewY(4deg); filter: blur(8px); }
+}
+
+/* ---------- shadow crossing ---------- */
+.appa__shadow { height: 108%; aspect-ratio: 120 / 400; top: -4%; left: -30%; opacity: 0; filter: blur(5px); }
+.appa--shadow .appa__shadow { animation-name: appa-cross; animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+@keyframes appa-cross {
+  0% { opacity: 0; transform: translateX(0); }
+  20% { opacity: 0.85; }
+  80% { opacity: 0.85; }
+  100% { opacity: 0; transform: translateX(calc(100cqw + 260%)); }
+}
+.appa--shadow { container-type: inline-size; }
+
+/* ---------- edge peek ---------- */
+.appa__edge { width: min(42%, 260px); aspect-ratio: 3 / 4; right: -22%; top: 18%; opacity: 0; }
+.appa--edge .appa__edge { animation-name: appa-peek; animation-timing-function: ease-in-out; }
+@keyframes appa-peek {
+  0% { opacity: 0; transform: translateX(30%) rotate(-12deg); }
+  30% { opacity: 0.9; transform: translateX(-30%) rotate(-16deg); }
+  62% { opacity: 0.9; transform: translateX(-34%) rotate(-18deg); }
+  70% { opacity: 0.9; transform: translateX(-34%) rotate(-24deg); }
+  100% { opacity: 0; transform: translateX(40%) rotate(-10deg); }
+}
+
+/* ---------- distortion: three tear bands slide once ---------- */
+.appa__tears { position: absolute; inset: 0; }
+.appa__tears span {
+  position: absolute; left: 0; right: 0; height: 9%;
+  backdrop-filter: hue-rotate(160deg) saturate(2.2) blur(1.5px);
+  -webkit-backdrop-filter: hue-rotate(160deg) saturate(2.2) blur(1.5px);
+  opacity: 0; animation-name: appa-tear; animation-timing-function: steps(5, end);
+}
+.appa__tears span:nth-child(1) { top: 18%; }
+.appa__tears span:nth-child(2) { top: 47%; height: 5%; animation-delay: 0.08s; }
+.appa__tears span:nth-child(3) { top: 71%; height: 12%; animation-delay: 0.16s; }
+@keyframes appa-tear {
+  0% { opacity: 0; transform: translateX(0); }
+  20% { opacity: 1; transform: translateX(-6%); }
+  60% { opacity: 1; transform: translateX(5%); }
+  100% { opacity: 0; transform: translateX(0); }
+}
+
+/* ---------- whisper ---------- */
+.appa--whisper .appa__dark { animation-name: appa-dark-dim; }
+.appa--whisper .appa__words { bottom: auto; font-style: italic; letter-spacing: 0.14em; animation-name: appa-words; }
+@keyframes appa-words { 0% { opacity: 0; filter: blur(8px); letter-spacing: 0.4em; } 30%, 70% { opacity: 1; filter: blur(0); letter-spacing: 0.14em; } 100% { opacity: 0; filter: blur(6px); } }
+
+/* ---------- rage (wrong answer) ---------- */
+.appa--rage .appa__dark { background: radial-gradient(ellipse at 50% 45%, rgb(80 0 10 / 0.35), rgb(20 0 4 / 0.95) 75%); animation-name: appa-dark-quick; }
+.appa--rage .appa__face { animation-name: appa-rage; animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1); }
+.appa--rage .appa__words { animation-name: appa-words; }
+@keyframes appa-rage {
+  0% { opacity: 0; transform: scale(0.7); filter: blur(6px); }
+  18% { opacity: 1; transform: scale(1.12); filter: blur(0); }
+  26% { transform: scale(1.1) translateX(-1.5%); }
+  34% { transform: scale(1.12) translateX(1.5%); }
+  42% { transform: scale(1.1); }
+  80% { opacity: 0.9; }
+  100% { opacity: 0; transform: scale(1.3); filter: blur(8px); }
+}
+
+/* ---------- migration: depart (source) ---------- */
+.appa--depart .appa__dark { animation-name: appa-dark-hold; }
+.appa--depart .appa__face { animation-name: appa-depart; animation-timing-function: cubic-bezier(0.5, 0, 0.6, 1); }
+@keyframes appa-dark-hold { 0% { opacity: 0; } 20%, 85% { opacity: 1; } 100% { opacity: 0.4; } }
+@keyframes appa-depart {
+  0% { opacity: 0; transform: scale(0.8); filter: blur(4px); }
+  22% { opacity: 1; transform: scale(0.95); filter: blur(0); }
+  48% { opacity: 1; transform: scale(1.55); filter: blur(0) brightness(1.15); }
+  60% { opacity: 0.8; transform: scale(1.6); filter: blur(3px) brightness(0.8); }
+  100% { opacity: 0; transform: scale(1.4) translateY(-12%); filter: blur(22px) brightness(0.2); }
+}
+
+/* ---------- migration: arrive (destination) ---------- */
+.appa--arrive .appa__dark { animation-name: appa-dark-quick; }
+.appa--arrive .appa__face { animation-name: appa-arrive; animation-timing-function: cubic-bezier(0.7, 0, 0.9, 0.6); }
+@keyframes appa-arrive {
+  0%, 38% { opacity: 0; transform: scale(0.2); filter: blur(12px); }
+  50% { opacity: 0.6; transform: scale(0.5); filter: blur(5px); }
+  66% { opacity: 1; transform: scale(1.5); filter: blur(0) brightness(1.15); }
+  76% { opacity: 1; transform: scale(1.45); }
+  100% { opacity: 0; transform: scale(1.1); filter: blur(10px); }
+}
+
+/* ---------- smoke and particles ---------- */
+.appa__smoke { position: absolute; inset: 0; }
+.appa__smoke span {
+  position: absolute; width: 22%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle, rgb(40 36 46 / 0.9), rgb(10 9 12 / 0) 70%);
+  transform: translate(-50%, -50%) scale(var(--s)); opacity: 0;
+  animation-name: appa-smoke; animation-timing-function: ease-out;
+}
+@keyframes appa-smoke {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(calc(var(--s) * 0.4)); }
+  40% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(-50%, -110%) scale(calc(var(--s) * 2.2)); }
+}
+.appa--resurrect .appa__smoke span { background: radial-gradient(circle, rgb(70 10 20 / 0.85), rgb(10 0 2 / 0) 70%); }
+
+/* ---------- resurrection: the most memorable moment ---------- */
+.appa--resurrect .appa__dark { background: #000; animation-name: appa-res-dark; }
+.appa--resurrect .appa__face { animation-name: appa-res-face; animation-timing-function: cubic-bezier(0.7, 0, 0.85, 0.4); }
+.appa--resurrect .appa__words { bottom: 7%; animation-name: appa-res-words; }
+@keyframes appa-res-dark { 0% { opacity: 0; } 8%, 88% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes appa-res-face {
+  0%, 20% { opacity: 0; transform: scale(0.1); filter: blur(14px); }
+  32% { opacity: 0.7; transform: scale(0.45); filter: blur(4px); }
+  42% { opacity: 1; transform: scale(1.9); filter: blur(0) brightness(1.2); }
+  55% { transform: scale(1.82) translate(1%, 0); }
+  68% { opacity: 1; transform: scale(1.75); filter: brightness(0.9); }
+  88% { opacity: 0.6; transform: scale(1.7); filter: blur(4px) brightness(0.6); }
+  100% { opacity: 0; transform: scale(1.8); filter: blur(12px); }
+}
+@keyframes appa-res-words { 0%, 42% { opacity: 0; transform: scale(1.3); filter: blur(10px); } 52% { opacity: 1; transform: scale(1); filter: blur(0); } 90% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ---------- awakening (landing, after consent) ---------- */
+.appa--awaken .appa__dark { background: #000; animation-name: appa-res-dark; }
+.appa--awaken .appa__eyes { animation-name: appa-awake-eyes; }
+.appa--awaken .appa__face { animation-name: appa-awake-face; animation-timing-function: cubic-bezier(0.7, 0, 0.9, 0.5); }
+.appa--awaken .appa__words { bottom: 14%; animation-name: appa-awake-words; }
+@keyframes appa-awake-eyes { 0%, 10% { opacity: 0; } 22%, 46% { opacity: 1; } 52%, 100% { opacity: 0; } }
+@keyframes appa-awake-face {
+  0%, 50% { opacity: 0; transform: scale(0.15); filter: blur(12px); }
+  60% { opacity: 1; transform: scale(1.7); filter: blur(0) brightness(1.15); }
+  72% { opacity: 1; transform: scale(1.8); }
+  82%, 100% { opacity: 0; transform: scale(2.4); filter: blur(14px); }
+}
+@keyframes appa-awake-words { 0%, 72% { opacity: 0; filter: blur(8px); } 80%, 94% { opacity: 1; filter: blur(0); } 100% { opacity: 0; } }
+
+/* ---------- friendly: warm sparks, no faces ---------- */
+.appa--friendly { background: radial-gradient(circle at 50% 50%, rgb(241 196 120 / 0.2), transparent 60%); animation: appa-fade var(--appa-ms) both; }
+.appa__sparks { position: absolute; inset: 0; }
+.appa__sparks span {
+  position: absolute; width: 6px; height: 6px; border-radius: 50%;
+  background: #ffe2a8; box-shadow: 0 0 10px 3px rgb(255 200 120 / 0.8);
+  opacity: 0; animation-name: appa-spark; animation-timing-function: ease-out;
+}
+@keyframes appa-spark { 0% { opacity: 0; transform: translateY(20px) scale(0.4); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-60px) scale(1); } }
+@keyframes appa-fade { 0% { opacity: 0; } 25%, 70% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ---------- reduced motion: a slow fade, nothing moves or jumps ---------- */
+.appa--soft .heyes__lid { animation: none !important; }
+.appa--soft > * { animation-name: appa-soft !important; animation-timing-function: ease-in-out !important; transform: none !important; filter: none !important; clip-path: none !important; }
+.appa--soft .appa__face, .appa--soft .appa__edge, .appa--soft .appa__hand, .appa--soft .appa__eyes { --soft-peak: 0.45; }
+.appa--soft .appa__dark { --soft-peak: 0.6; }
+.appa--soft .appa__words { --soft-peak: 1; }
+.appa--soft .appa__smoke, .appa--soft .appa__static, .appa--soft .appa__tears, .appa--soft .appa__shadow { display: none; }
+.appa--soft .appa__edge { right: 4%; }
+@keyframes appa-soft { 0% { opacity: 0; } 30%, 70% { opacity: var(--soft-peak, 0.5); } 100% { opacity: 0; } }
+
+/* ---------- consent dialog ---------- */
+.consent {
+  position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 16px;
+  background: rgb(0 0 0 / 0.78); backdrop-filter: blur(4px);
+}
+.consent__box {
+  width: min(460px, 100%); padding: 1.6rem 1.4rem; display: grid; gap: 0.9rem;
+  background: linear-gradient(180deg, #120e13, #0a080b); border: 1px solid var(--line-strong);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.6), 0 30px 90px -10px rgb(158 38 56 / 0.45);
+}
+.consent__title { margin: 0; font-family: var(--font-horror); font-size: 1.9rem; letter-spacing: 0.03em; color: #f0e4d8; }
+.consent__box p { margin: 0; color: var(--ivory-dim); }
+.consent__list { margin: 0; padding-left: 1.1rem; color: var(--ivory-dim); font-size: 0.92rem; display: grid; gap: 0.25rem; }
+.consent__row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.consent__row .btn { flex: 1 1 160px; justify-content: center; }

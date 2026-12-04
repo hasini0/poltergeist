@@ -64,8 +64,8 @@ escape-room designers and groups.
   engine invariants, accessibility and security) kept it consistent.
   Kiro implemented the shared Zod schemas, the pure `reduce(state, command)` engine, per-device projections, the
   experience validator, the server session store, presence and grace timers, proxy-aware rate limiting and the
-  Socket.IO gateway. Kiro also has one agent hook, `engine-tests-on-save`, that runs the tests and typecheck when an
-  engine file is saved. (⏳ The hook file exists; it has not yet been seen firing in the Kiro IDE. Keep this sentence
+  Socket.IO gateway. Kiro also has one agent hook, `engine-tests-on-agent-stop`, that runs the tests and typecheck
+  whenever a Kiro agent turn ends. (⏳ The hook file exists; it has not yet been seen firing in the Kiro IDE. Keep this sentence
   only once it has, and screenshot it.)
 - **Claude Code** built the React client (vessel screens, animations, the Architect, the Control room, the demo and
   the Local fallback host), the story content and template library, the Grimoire, and the scripts that play every
@@ -106,7 +106,7 @@ escape-room designers and groups.
   stories through it: 5 of 5 pass.
 - Kiro's engine and server suite passes, including property-based tests for determinism, at most one active spirit,
   memory preserved across migration and recovery, and projection privacy (answers never sent to devices).
-  Dec 3 evening: 50 test files, 486 tests, all passing, and typecheck clean in all three workspaces. (Re-run on
+  Dec 4: 52 test files, 493 tests, all passing, and typecheck clean in all three workspaces. (Re-run on
   submission day and quote the real counts.)
 - An automated script plays every built-in story and 8 generated stories to the end on the real engine, cleanly and
   with a mid-story disconnect: 20 of 20 runs pass. About 100 Architect combinations are checked for completability.

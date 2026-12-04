@@ -66,3 +66,14 @@
   .radio__knob { width: 64px; height: 64px; }
   .radio__grille { height: 76px; }
 }
+
+/* ---------- Haunted: a face waits behind the glass; it surfaces as the signal clears ---------- */
+.radio__glass { isolation: isolate; }
+.radio__face {
+  position: absolute; left: 50%; top: 50%; width: 46%; aspect-ratio: 3 / 4; translate: -50% -50%;
+  mix-blend-mode: multiply; filter: grayscale(1) contrast(1.4) blur(0.6px); pointer-events: none; z-index: 0;
+  transition: opacity 0.5s; animation: radio-face 5s steps(1, end) infinite;
+}
+@keyframes radio-face { 0%, 100% { transform: none; } 33% { transform: translateX(-2px) scaleX(1.02); } 66% { transform: translateX(2px); } }
+.radio[data-locked][data-intensity="haunted"] .radio__face { filter: grayscale(1) contrast(1.8); }
+:root[data-motion="reduced"] .radio__face { animation: none; }

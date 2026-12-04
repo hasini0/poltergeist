@@ -1,4 +1,5 @@
 import { useIntensity, type Intensity } from "../prefs/PrefsContext.tsx";
+import { DarkEyes } from "../horror/art.tsx";
 import "./suspense.css";
 
 /**
@@ -10,9 +11,15 @@ export function SuspenseVeil({ active, intensity }: { active: boolean; intensity
   if (!active) return null;
   return (
     <div className="suspense" role="status" data-intensity={look}>
-      <div className="suspense__pulse" aria-hidden="true" />
+      {look === "haunted" ? (
+        <div className="suspense__eyes" aria-hidden="true">
+          <DarkEyes color="#ff5a6e" />
+        </div>
+      ) : (
+        <div className="suspense__pulse" aria-hidden="true" />
+      )}
       <p className="suspense__title">{look === "friendly" ? "Where did it go?" : "It has lost its vessel"}</p>
-      <p className="suspense__text">{look === "friendly" ? "The spirit is looking for a new place to stay…" : "Something is searching the room for somewhere to go…"}</p>
+      <p className="suspense__text">{look === "friendly" ? "The spirit is looking for a new place to stay…" : "It is searching the room for another way in…"}</p>
       <div className="suspense__bar" aria-hidden="true">
         <span />
       </div>

@@ -10,6 +10,7 @@ import { Copy, Sparkles } from "lucide-react";
 import { DeviceShell } from "../design/DeviceShell.tsx";
 import { usePrefs } from "../prefs/PrefsContext.tsx";
 import { launchSpiritTrail } from "../spirit/spiritTrail.ts";
+import { VesselHaunt } from "../horror/VesselHaunt.tsx";
 import { HauntedPortrait } from "../vessels/HauntedPortrait.tsx";
 import { SpiritDetector } from "../vessels/SpiritDetector.tsx";
 import { SuspenseVeil } from "../vessels/SuspenseVeil.tsx";
@@ -33,6 +34,7 @@ export function LivePossessionStage({ onUnavailable }: { onUnavailable: () => vo
   const laptop = useVesselSession({ sessionId: host.creds?.sessionId ?? null, joinToken: host.creds?.joinToken ?? null, slot: "laptop", consented: !!host.creds });
   const lv = laptop.link.view;
   const laptopId = lv?.selfVesselId ?? null;
+  const noAnswers = useRef(new Set<string>()); // the laptop portrait never answers puzzles here
 
   const phone = hv?.vessels.find((v) => v.vesselId !== laptopId && !v.virtual) ?? null;
   const portrait = useSpiritPresence(laptopId, hv?.spirit ?? null, host.link.onEvent);
@@ -110,6 +112,7 @@ export function LivePossessionStage({ onUnavailable }: { onUnavailable: () => vo
               onKnock={() => void laptop.actions.interact("knock")}
             />
             <SuspenseVeil active={portrait.suspense && hv?.spirit.activeVesselId !== null} />
+            {lv && <VesselHaunt view={lv} onEvent={laptop.link.onEvent} live={laptop.link.status === "live"} embedded mine={noAnswers} ownAmbient={false} />}
           </DeviceShell>
         </div>
         <div className="hero__phone">

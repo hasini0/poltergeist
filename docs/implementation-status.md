@@ -19,7 +19,7 @@ Last updated: Dec 3, 2026 (release preparation, night).  Legend: ⬜ todo · �
 - ✅ Zod schemas + protocol types in `shared/`
 - ✅ `reduce(state, command)` engine: spirit, one active vessel, mood, memory, revision
 - ✅ Server sessions, host/participant tokens, Socket.IO, snapshots
-- ✅ Property tests: 21 property-test files; whole suite 50 files / 486 tests passing (Dec 3 night)
+- ✅ Property tests: 21 property-test files; whole suite 52 files / 493 tests passing (Dec 4; was 50 / 486 before the two client test files for the horror layer)
 - 🟨 Kiro hook `engine-tests-on-agent-stop` (`Stop` trigger) created in `.kiro/hooks/`, replacing `engine-tests-on-save`, which never fired; automatic execution **unverified**: the log file was still absent after a test in a new session; config left in place, not troubleshot further
 
 ## Phase 3 — Haunted frontend (Claude)

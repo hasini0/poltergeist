@@ -39,3 +39,7 @@
   .prefs { margin-left: auto; }
 }
 .prefs__seg button { min-height: 36px; }
+
+.prefs__scares.is-armed { color: #ff8a96; border-color: rgb(158 38 56 / 0.8); box-shadow: 0 0 12px -2px rgb(158 38 56 / 0.8); }
+.prefs__volume { width: 72px; accent-color: var(--gold); }
+@media (max-width: 520px) { .prefs__volume { width: 56px; } }

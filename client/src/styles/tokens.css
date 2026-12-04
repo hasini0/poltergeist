@@ -25,6 +25,8 @@
   --font-display: "Cinzel", "Cormorant Garamond", Georgia, serif;
   --font-serif: "Cormorant Garamond", Georgia, serif;
   --font-body: "Inter", system-ui, sans-serif;
+  --font-horror: "IM Fell English SC", "IM Fell English", "Cinzel", Georgia, serif;
+  --font-fell: "IM Fell English", "Cormorant Garamond", Georgia, serif;
 
   --radius: 4px;
   --ease-spirit: cubic-bezier(0.22, 0.8, 0.2, 1);

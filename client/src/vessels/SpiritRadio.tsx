@@ -1,5 +1,6 @@
 import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from "react";
-import { chime, setRadioStatic, stopRadioStatic } from "../audio/sound.ts";
+import { chime, setRadioStatic, stopRadioStatic, whisper } from "../audio/sound.ts";
+import { HorrorFace } from "../horror/art.tsx";
 import { useIntensity, usePrefs, type Intensity } from "../prefs/PrefsContext.tsx";
 import { Ghost } from "../spirit/Ghost.tsx";
 import { StaticNoise } from "../spirit/StaticNoise.tsx";
@@ -55,6 +56,12 @@ export function SpiritRadio({ frequency, onTune, bands, presence, mood = "curiou
   }, [sound, clarity]);
   useEffect(() => () => stopRadioStatic(), []);
 
+  // In Haunted, a voice-like whisper rises out of the static as you get close to a station.
+  const near = intensity === "haunted" && clarity > 0.45 && clarity < 0.85;
+  useEffect(() => {
+    if (near && sound) whisper(1.4);
+  }, [near, sound]);
+
   const lockedRef = useRef<RadioBand | null>(null);
   useEffect(() => {
     if (locked && nearest.band && lockedRef.current !== nearest.band) {
@@ -102,6 +109,11 @@ export function SpiritRadio({ frequency, onTune, bands, presence, mood = "curiou
 
         <div className="radio__glass">
           <StaticNoise level={(1 - clarity) * 0.22} className="radio__glass-noise" tint={[199, 167, 108]} />
+          {intensity === "haunted" && (
+            <span className="radio__face" aria-hidden="true" style={{ opacity: 0.08 + clarity * 0.5 }}>
+              <HorrorFace variant="drowned" />
+            </span>
+          )}
           {presence !== "absent" && (
             <div className="radio__apparition">
               <Ghost presence={presence} mood={mood} intensity={intensity} label={presence === "present" ? `${spiritName} is inside the radio` : undefined} />

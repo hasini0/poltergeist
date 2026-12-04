@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Captions, Castle, Eye, Ear, KeyRound, MonitorSmartphone, PartyPopper, ShieldCheck, Sparkles, Users } from "lucide-react";
+import { Skull, Captions, Castle, Eye, Ear, KeyRound, MonitorSmartphone, PartyPopper, ShieldCheck, Sparkles, Users } from "lucide-react";
 import { Candle } from "../design/Candle.tsx";
 import { DeviceShell } from "../design/DeviceShell.tsx";
 import { Ornament } from "../design/Ornament.tsx";
 import { usePrefs } from "../prefs/PrefsContext.tsx";
+import { useHorror } from "../horror/HorrorProvider.tsx";
 import { Ghost } from "../spirit/Ghost.tsx";
 import { HauntedPortrait } from "../vessels/HauntedPortrait.tsx";
 import { SpiritDetector } from "../vessels/SpiritDetector.tsx";
@@ -87,6 +88,7 @@ function Hero() {
               One-laptop demo
             </Link>
           </div>
+          <Threshold />
           {phonePanel && <PhoneJoinPanel onClose={() => setPhonePanel(false)} />}
           {!live && !isPhone && (
             <p className="hero__note">
@@ -148,6 +150,40 @@ function Hero() {
         Descend
       </a>
     </section>
+  );
+}
+
+/** Choose how the house treats you. Sudden scares only after an explicit warning. */
+function Threshold() {
+  const { scaresOn, intensity, update } = usePrefs();
+  const { askConsent } = useHorror();
+  return (
+    <div className="threshold" role="group" aria-label="Choose your experience">
+      {scaresOn ? (
+        <p className="threshold__state">
+          <Skull size={15} aria-hidden="true" /> <strong>Haunted.</strong> Sudden scares are on.{" "}
+          <button type="button" className="linklike" onClick={() => update({ scares: false })}>
+            Turn them off
+          </button>
+        </p>
+      ) : (
+        <>
+          <button type="button" className="threshold__door threshold__door--haunted" onClick={() => void askConsent()}>
+            <span className="threshold__name">Enter Haunted mode</span>
+            <span className="threshold__warn">Warning: sudden scares, faces and sharp sounds</span>
+          </button>
+          <button
+            type="button"
+            className={`threshold__door threshold__door--friendly ${intensity === "friendly" ? "is-on" : ""}`}
+            aria-pressed={intensity === "friendly"}
+            onClick={() => update({ intensity: "friendly", scares: false })}
+          >
+            <span className="threshold__name">Friendly mode</span>
+            <span className="threshold__warn">Warm and gentle. For kids and the faint of heart</span>
+          </button>
+        </>
+      )}
+    </div>
   );
 }
 

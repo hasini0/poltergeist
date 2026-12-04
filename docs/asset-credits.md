@@ -5,14 +5,15 @@
 |---|---|---|
 | Ghost, portrait painting, gilt frame, candles, detector gauge, radio cabinet, device frames, ornaments, favicon | Original SVG/CSS written for this project | MIT (this repo) |
 | Film grain, canvas craquelure, TV/radio static | Generated procedurally (SVG `feTurbulence`, canvas noise) | MIT (this repo) |
-| All sounds (drone, knocks, whoosh, chime, static) | Synthesised live with the Web Audio API (`client/src/audio/sound.ts`); no audio files | MIT (this repo) |
+| Horror artwork: faces (pale, rage, drowned), eyes, pressing hand, tall silhouette (`client/src/horror/art.tsx`) | Original SVG drawn in code for this project | MIT (this repo) |
+| All sounds (drone, knocks, whoosh, chime, static, heartbeat, whisper, breath, riser, sting, interference, shimmer) | Synthesised live with the Web Audio API (`client/src/audio/sound.ts`); no audio files | MIT (this repo) |
 
 No third-party images, photos, recordings, film or game characters, or music are used.
 
 ## Fonts
 | Font | Source | License |
 |---|---|---|
-| Cinzel, Cormorant Garamond, Inter | Google Fonts (loaded from fonts.googleapis.com) | SIL Open Font License 1.1 |
+| Cinzel, Cormorant Garamond, IM Fell English (and SC), Inter | Google Fonts (loaded from fonts.googleapis.com) | SIL Open Font License 1.1 |
 
 Note: loading fonts from Google sends the visitor's IP address to Google. Self-hosting the fonts would avoid that.
 

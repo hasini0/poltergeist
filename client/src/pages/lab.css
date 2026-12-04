@@ -44,3 +44,29 @@
   text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
 }
 .linklike:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* ---------- demo guidance ---------- */
+.lab__mode { flex: 1 1 260px; }
+.lab__mode-text { margin: 0; font-size: 0.9rem; color: var(--ivory-dim); }
+.lab__mode-text svg, .consent .eyebrow svg, .threshold__state svg { display: inline; vertical-align: -2px; }
+.demo-objective {
+  display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;
+  margin: 0 0 1rem; padding: 0.75rem 1rem;
+  border: 1px solid var(--line-strong); border-left: 3px solid var(--dread);
+  background: linear-gradient(90deg, rgb(66 23 34 / 0.55), rgb(20 18 25 / 0.6));
+  font-family: var(--font-fell); font-size: 1.08rem;
+}
+.demo-objective__label { font-family: var(--font-display); font-size: 0.7rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--gold); }
+.demo-objective__text { flex: 1 1 240px; }
+.lab__stage .is-focus { position: relative; }
+.lab__stage .is-focus::after {
+  content: ""; position: absolute; inset: -8px; pointer-events: none; border-radius: 14px;
+  box-shadow: 0 0 0 2px var(--dread), 0 0 32px 4px color-mix(in srgb, var(--dread) 60%, transparent);
+  animation: demo-focus 2.4s ease-in-out infinite;
+}
+@keyframes demo-focus { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+:root[data-motion="reduced"] .lab__stage .is-focus::after { animation: none; opacity: 0.9; }
+.demo-preview { margin-top: 1.5rem; padding: 0.8rem 1rem; }
+.demo-preview summary { cursor: pointer; font-family: var(--font-display); font-size: 0.8rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); display: flex; gap: 0.4rem; align-items: center; }
+.demo-preview p { font-size: 0.88rem; margin: 0.6rem 0; }
+.demo-preview__row { display: flex; flex-wrap: wrap; gap: 0.5rem; }

@@ -70,3 +70,7 @@
 .demo-preview summary { cursor: pointer; font-family: var(--font-display); font-size: 0.8rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); display: flex; gap: 0.4rem; align-items: center; }
 .demo-preview p { font-size: 0.88rem; margin: 0.6rem 0; }
 .demo-preview__row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.rules { margin-bottom: 1rem; padding: 1rem 1.2rem; border-left: 3px solid var(--dread); }
+.rules__lead { margin: 0 0 0.6rem; font-family: var(--font-fell); font-size: 1.2rem; }
+.rules__list { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.3rem; color: var(--ivory-dim); }
+.rules__list strong, .rules__lead strong { color: #f3e9dc; }

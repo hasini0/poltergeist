@@ -17,7 +17,7 @@ export function SiteHeader() {
           <span>Poltergeist</span>
         </Link>
         <nav className="site-header__nav" aria-label="Main">
-          <NavLink to="/demo">Demo</NavLink>
+          <NavLink to="/demo">Play</NavLink>
           <NavLink to="/architect">Create</NavLink>
           <NavLink to="/control">Control room</NavLink>
           <NavLink to="/lab">Vessel lab</NavLink>

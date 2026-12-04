@@ -84,8 +84,8 @@ function Hero() {
             <Link to="/architect" className="btn">
               Create a haunting
             </Link>
-            <Link to="/demo" className="btn btn--quiet">
-              One-laptop demo
+            <Link to="/demo" className="btn btn--primary hero__play">
+              Play: The Last Candle
             </Link>
           </div>
           <Threshold />

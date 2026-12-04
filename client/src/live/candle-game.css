@@ -1,0 +1,53 @@
+.cgame {
+  position: sticky; top: 64px; z-index: 30;
+  display: flex; align-items: center; gap: 0.9rem;
+  margin: 0 0 0.8rem; padding: 0.6rem 1rem;
+  background: linear-gradient(90deg, rgb(10 6 8 / 0.92), rgb(30 10 14 / 0.88));
+  border: 1px solid var(--line-strong); backdrop-filter: blur(6px);
+}
+.cgame__candle { position: relative; width: 22px; height: 54px; flex: none; display: flex; align-items: flex-end; justify-content: center; }
+.cgame__wax { width: 12px; background: linear-gradient(90deg, #8f8676, #efe6d3, #7d7466); border-radius: 2px 2px 0 0; transition: height 0.3s linear; }
+.cgame__flame {
+  position: absolute; left: 50%; width: 12px; height: 18px; margin-left: -6px;
+  bottom: calc(100% - 4px); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: radial-gradient(circle at 50% 70%, #fff6dc, #ffd27a 40%, #e8822a 75%, transparent);
+  box-shadow: 0 0 16px 4px rgb(255 190 100 / 0.55); transform-origin: 50% 100%;
+  animation: cgame-flicker 1.6s ease-in-out infinite;
+}
+.cgame__wax { position: relative; }
+.cgame__candle { flex-direction: column; justify-content: flex-end; }
+.cgame__candle .cgame__flame { position: relative; bottom: auto; left: auto; margin: 0 0 1px; }
+@keyframes cgame-flicker { 0%, 100% { rotate: -2deg; } 50% { rotate: 3deg; } }
+.cgame__text { display: grid; gap: 0.05rem; }
+.cgame__label { font-family: var(--font-display); font-size: 0.66rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); }
+.cgame__time { font-family: var(--font-horror); font-size: 1.9rem; line-height: 1; color: #f3e9dc; font-variant-numeric: tabular-nums; }
+.cgame__rule { font-size: 0.8rem; color: var(--ivory-dim); }
+.cgame--low { border-color: rgb(158 38 56 / 0.9); box-shadow: 0 0 30px -6px rgb(158 38 56 / 0.9); }
+.cgame--low .cgame__time { color: #ff7a88; animation: cgame-pulse 1s ease-in-out infinite; }
+@keyframes cgame-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+.cgame__burn {
+  position: absolute; right: 1rem; top: 50%; translate: 0 -50%;
+  font-family: var(--font-horror); font-size: 1.6rem; color: #ff5a6e; text-shadow: 0 0 12px rgb(158 38 56 / 0.9);
+  animation: cgame-burn 1.4s ease-out both; pointer-events: none;
+}
+@keyframes cgame-burn { 0% { opacity: 0; transform: scale(1.6); } 15% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: translateY(-24px); } }
+/* The room closes in as the candle dies. */
+.cgame__dark {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 50%, transparent 35%, rgb(40 0 6 / 0.55) 80%, rgb(0 0 0 / 0.8));
+  animation: cgame-close 2.4s ease-in-out infinite;
+}
+@keyframes cgame-close { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+:root[data-motion="reduced"] .cgame__flame, :root[data-motion="reduced"] .cgame--low .cgame__time, :root[data-motion="reduced"] .cgame__dark { animation: none; }
+
+.cresult { position: fixed; inset: 0; z-index: 950; display: grid; place-items: center; padding: 16px; background: rgb(0 0 0 / 0.86); animation: cresult-in 0.6s ease both; }
+.cresult--won { background: radial-gradient(circle at 50% 40%, rgb(241 196 120 / 0.22), rgb(0 0 0 / 0.88) 70%); }
+@keyframes cresult-in { from { opacity: 0; } to { opacity: 1; } }
+.cresult__box { width: min(480px, 100%); display: grid; gap: 0.9rem; justify-items: center; text-align: center; padding: 2rem 1.4rem; border: 1px solid var(--line-strong); background: linear-gradient(180deg, #120e13, #07060a); }
+.cresult--lost .cresult__box { border-color: rgb(158 38 56 / 0.9); box-shadow: 0 0 80px -10px rgb(158 38 56 / 0.7); }
+.cresult__eyebrow { margin: 0; font-family: var(--font-display); font-size: 0.72rem; letter-spacing: 0.26em; text-transform: uppercase; color: var(--gold); }
+.cresult--lost .cresult__eyebrow { color: #ff8a96; }
+.cresult__title { margin: 0; font-family: var(--font-horror); font-weight: 400; font-size: clamp(1.8rem, 7vw, 2.8rem); line-height: 1.1; color: #f3e9dc; }
+.cresult__text { margin: 0; color: var(--ivory-dim); }
+.cresult__stats { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem 1.2rem; color: var(--ivory-dim); }
+.cresult__stats strong { color: #f3e9dc; font-family: var(--font-horror); font-size: 1.2rem; font-weight: 400; }

@@ -10,6 +10,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { Eye, Power, RotateCcw, Skull, Sparkles, WifiOff } from "lucide-react";
 import type { VesselRole } from "@poltergeist/shared";
 import { objectiveOf } from "./objective.ts";
+import { CANDLE_MS, CandleHud, CandleResult, fmt, useCandle } from "./CandleGame.tsx";
 import { useHorror } from "../horror/HorrorProvider.tsx";
 import { pickAmbient, useAmbientTimer } from "../horror/VesselHaunt.tsx";
 import { claimAmbient, hasAmbientListener, sendAmbient, type ScareKind } from "../horror/scareBus.ts";
@@ -121,6 +122,7 @@ function DemoStage({ onUseLocal, onUseLive }: { onUseLocal: () => void; onUseLiv
   });
 
   const objective = hv ? objectiveOf(story, hv) : null;
+  const game = useCandle(creds ? hv : null, host.link.onEvent);
   const preview = async (p: (typeof PREVIEWS)[number]) => {
     if (!scaresOn && !(await askConsent())) return;
     window.setTimeout(() => playScreen(p.kind, p.message), scaresOn ? 0 : 5400);
@@ -137,8 +139,8 @@ function DemoStage({ onUseLocal, onUseLive }: { onUseLocal: () => void; onUseLiv
   return (
     <div className="container lab">
       <header className="page-head">
-        <p className="eyebrow">One-laptop demo</p>
-        <h1 className="display page-head__title">{local ? "Three simulated devices, one haunting in this tab" : "Three virtual devices, one live haunting"}</h1>
+        <p className="eyebrow">The game · one laptop</p>
+        <h1 className="display page-head__title">The Last Candle</h1>
         <div className="page-head__row">
           {local ? (
             <span className="pill pill--local">
@@ -168,6 +170,24 @@ function DemoStage({ onUseLocal, onUseLive }: { onUseLocal: () => void; onUseLiv
       </header>
 
       {!creds && (
+        <div className="rules panel">
+          <p className="rules__lead">
+            A spirit is trapped across three screens. You have <strong>one candle: {fmt(CANDLE_MS)}</strong>. Free her before it burns out.
+          </p>
+          <ol className="rules__list">
+            <li>Follow the <strong>Now</strong> bar: knock on the painting, solve the riddles, tune the radio.</li>
+            <li>
+              Every wrong answer feeds the dark: <strong>−20 seconds</strong>.
+            </li>
+            <li>Cut a device off and she will fight her way back. The candle keeps burning while she searches.</li>
+            <li>
+              If the candle dies, <strong>she keeps you</strong>. Finish first and you survive, with a rank.
+            </li>
+          </ol>
+        </div>
+      )}
+
+      {!creds && (
         <div className="lab__controls panel">
           <label className="lab__group">
             <span className="field__label">Story</span>
@@ -195,7 +215,7 @@ function DemoStage({ onUseLocal, onUseLive }: { onUseLocal: () => void; onUseLiv
             )}
           </div>
           <button type="button" className="btn btn--primary" onClick={begin} disabled={host.creating || !canBegin}>
-            <Sparkles size={16} aria-hidden="true" /> {host.creating ? "Summoning…" : "Begin the haunting"}
+            <Sparkles size={16} aria-hidden="true" /> {host.creating ? "Summoning…" : "Light the candle and begin"}
           </button>
           {!local && engine === null && <span className="lab__status">Checking for the live engine…</span>}
           {endedNote && !unreachable && (
@@ -249,6 +269,9 @@ function DemoStage({ onUseLocal, onUseLive }: { onUseLocal: () => void; onUseLiv
           </button>
         </div>
       )}
+
+      {creds && hv && hv.phase !== "lobby" && !game.result && <CandleHud leftMs={game.leftMs} mistakes={game.mistakes} burn={game.burn} />}
+      {creds && hv && game.result && <CandleResult result={game.result} spiritName={hv.spirit.name} onAgain={() => void host.admin.reset()} />}
 
       {creds && objective && (
         <div className="demo-objective" role="status" aria-live="polite" data-role={objective.role ?? undefined}>

@@ -74,3 +74,5 @@
 .rules__lead { margin: 0 0 0.6rem; font-family: var(--font-fell); font-size: 1.2rem; }
 .rules__list { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.3rem; color: var(--ivory-dim); }
 .rules__list strong, .rules__lead strong { color: #f3e9dc; }
+/* Game frames: every device scrolls, so answer boxes below the fold are always reachable. */
+.lab__stage .device__screen { overflow-y: auto; align-items: start; scrollbar-width: thin; scrollbar-color: rgb(199 167 108 / 0.6) transparent; }

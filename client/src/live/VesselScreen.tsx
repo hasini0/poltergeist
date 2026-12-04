@@ -179,7 +179,7 @@ export function LiveVessel({
   useEffect(() => {
     if (!embedded || !openIds) return;
     const t = window.setTimeout(() => {
-      const box = rootRef.current?.querySelector<HTMLElement>(".puzzle-card input, .puzzle-card button");
+      const box = rootRef.current?.querySelector<HTMLElement>(".puzzle-card input, .puzzle-card button, .vs__lock button");
       const screen = rootRef.current?.closest<HTMLElement>(".device__screen");
       if (!box || !screen || screen.scrollHeight <= screen.clientHeight) return;
       const r = box.getBoundingClientRect();
